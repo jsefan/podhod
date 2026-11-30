@@ -266,6 +266,16 @@ details.hist.flash{box-shadow:inset 0 0 0 2px var(--accent)}
 .body-row{position:relative;padding-right:44px}
 .body-row .body-x{position:absolute;right:0;top:0;min-height:40px;min-width:40px;padding:0;font-size:24px;font-style:normal}
 .body-row .row{margin-top:4px}
+.btn,.ib,.chk,.drop-btn,.x,nav.tabs button,.ex-row,.sum-t,.seg button,.chip,.day.has-w,.lang,.dex-name{transition:transform .14s cubic-bezier(.3,.7,.4,1),filter .14s;-webkit-tap-highlight-color:transparent}
+.btn:active,.ib:active,.chk:active,.drop-btn:active,.x:active,nav.tabs button:active,.ex-row:active,.sum-t:active,.seg button:active,.chip:active,.day.has-w:active,.dex-name:active{transform:scale(.94);filter:brightness(1.3)}
+.btn:disabled:active,.ib:disabled:active{transform:none;filter:none}
+@keyframes card-in{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes row-in{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.7)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+.enter{animation:card-in .36s cubic-bezier(.2,.8,.2,1)}
+.row-in{animation:row-in .26s cubic-bezier(.2,.8,.2,1)}
+.pop{animation:pop .32s cubic-bezier(.3,.7,.4,1.4)}
+@media (prefers-reduced-motion:reduce){.btn,.ib,.chk,.ex-row{transition:none}.enter,.row-in,.pop{animation:none}}
 .pr-line{margin:0;font-size:13px;font-weight:700;color:var(--pink)}
 .set .n.pr{font-style:normal;font-size:17px}
 .pr-n{color:var(--accent);font-weight:700}
@@ -797,6 +807,41 @@ async function bodySave(){
   try{await store.put("body",uid(),e);toast(L.bodySaved)}catch(err){saveErr()}
 }
 
+/* ---------- motion ---------- */
+const reduceMotion=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+// play a one-shot CSS animation class on an element found after render
+function animIn(sel,cls){if(reduceMotion())return;const el=typeof sel==="string"?document.querySelector(sel):sel;if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);el.addEventListener("animationend",()=>el.classList.remove(cls),{once:true})}
+// "Dust": the element is wiped away left→right while it breaks into particles that drift up and fade.
+function dissolve(el,done){
+  if(!el||reduceMotion()){done();return}
+  const r=el.getBoundingClientRect();
+  if(!r.width||!r.height){done();return}
+  el.style.pointerEvents="none";
+  const pad=70,W=r.width+pad*2,H=r.height+pad*2,dpr=Math.min(2,window.devicePixelRatio||1);
+  const cv=document.createElement("canvas");cv.width=W*dpr;cv.height=H*dpr;
+  Object.assign(cv.style,{position:"fixed",left:(r.left-pad)+"px",top:(r.top-pad)+"px",width:W+"px",height:H+"px",pointerEvents:"none",zIndex:40});
+  document.body.appendChild(cv);const ctx=cv.getContext("2d");ctx.scale(dpr,dpr);
+  const area=r.width*r.height,step=Math.max(3,Math.round(Math.sqrt(area/2600)));
+  const cols=["#4A4A4A","#3C3C3C","#5A5A5A","#4A4A4A","#3C3C3C","#FFFFFF","#FFE11A","#FF2E93","#4DFF2E"];
+  const ps=[],SWEEP=420;
+  for(let y=0;y<r.height;y+=step)for(let x=0;x<r.width;x+=step){
+    const c=Math.random()<.86?cols[Math.floor(Math.random()*5)]:cols[5+Math.floor(Math.random()*4)];
+    const a=-Math.PI/2+(Math.random()-.3)*1.4,sp=.04+Math.random()*.09;
+    ps.push({x:pad+x,y:pad+y,vx:Math.cos(a)*sp+.03,vy:Math.sin(a)*sp,d:(x/r.width)*SWEEP+Math.random()*90,life:380+Math.random()*420,s:step*(.6+Math.random()*.6),c});
+  }
+  const t0=performance.now(),END=SWEEP+90+800;
+  function frame(now){
+    const t=now-t0;ctx.clearRect(0,0,W,H);
+    const p=Math.min(1,t/SWEEP)*112-6;
+    el.style.webkitMaskImage=el.style.maskImage=`linear-gradient(90deg,transparent ${p}%,#000 ${p+6}%)`;
+    for(const q of ps){const age=t-q.d;if(age<0||age>q.life)continue;
+      const k=age/q.life;ctx.globalAlpha=1-k;ctx.fillStyle=q.c;
+      ctx.fillRect(q.x+q.vx*age,q.y+q.vy*age-k*k*20,q.s*(1-k*.5),q.s*(1-k*.5))}
+    if(t<END)requestAnimationFrame(frame);else{cv.remove();done()}
+  }
+  requestAnimationFrame(frame);
+}
+
 /* ---------- views ---------- */
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const ICON=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -1157,22 +1202,22 @@ document.addEventListener("click",e=>{
     case "tab": ui.prog=null;tab=el.dataset.tab;LS.set("podhod:tab",tab);ui.confirm=null;render();window.scrollTo(0,0);return;
     case "start-empty": return startWorkout(L.workout,null,null);
     case "start-cardio": return startWorkout(L.cardioW,[{name:"",kind:"c",sets:[{w:"",r:""}]}],null);
-    case "add-cardio":{obj.exercises.push({name:"",kind:"c",sets:[{w:"",r:"",done:false}]});touched(el);render();const ins=document.querySelectorAll(".ex-name");ins[ins.length-1]&&ins[ins.length-1].focus();return}
+    case "add-cardio":{obj.exercises.push({name:"",kind:"c",sets:[{w:"",r:"",done:false}]});touched(el);render();const secs=document.querySelectorAll("[data-scope] section.ex"),last=secs[secs.length-1];if(last){animIn(last,"enter");last.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"center"})}const ins=document.querySelectorAll(".ex-name");ins[ins.length-1]&&ins[ins.length-1].focus({preventScroll:true});return}
     case "start-tpl":{const t=templates.find(t=>t.id===id);if(t)startWorkout(t.name,clone(t.exercises||[]),t.id);return}
     case "repeat":{const s=sessions.find(s=>s.id===id);if(s)startWorkout(s.name,clone(s.exercises||[]),s.templateId&&templates.some(t=>t.id===s.templateId)?s.templateId:null);return}
-    case "add-ex":{obj.exercises.push({name:"",kind:"wr",sets:[{w:"",r:"",done:false}]});touched(el);render();const ins=document.querySelectorAll(".ex-name");ins[ins.length-1]&&ins[ins.length-1].focus();return}
-    case "del-ex": obj.exercises.splice(ei,1);touched(el);render();return;
+    case "add-ex":{obj.exercises.push({name:"",kind:"wr",sets:[{w:"",r:"",done:false}]});touched(el);render();const secs=document.querySelectorAll("[data-scope] section.ex"),last=secs[secs.length-1];if(last){animIn(last,"enter");last.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"center"})}const ins=document.querySelectorAll(".ex-name");ins[ins.length-1]&&ins[ins.length-1].focus({preventScroll:true});return}
+    case "del-ex": dissolve(exEl,()=>{obj.exercises.splice(ei,1);touched(el);render()});return;
     case "move-ex":{const j=ei+(+el.dataset.d);if(j<0||j>=obj.exercises.length)return;const t=obj.exercises[ei];obj.exercises[ei]=obj.exercises[j];obj.exercises[j]=t;touched(el);render();return}
-    case "add-set": ex.sets.push({w:"",r:"",done:false});touched(el);render();return;
+    case "add-set": ex.sets.push({w:"",r:"",done:false});touched(el);render();animIn(`[data-scope] section.ex[data-ei="${ei}"] .setgrp:last-child`,"row-in");return;
     case "add-drop":{const s=ex.sets[si];s.drops=s.drops||[];s.drops.push({w:"",r:""});touched(el);render();
       const inp=document.querySelector(`[data-ei="${ei}"] [data-si="${si}"] [data-di="${s.drops.length-1}"] input`);inp&&inp.focus();return}
-    case "del-drop":{const di=+el.closest("[data-di]").dataset.di;ex.sets[si].drops.splice(di,1);touched(el);render();return}
-    case "del-set": ex.sets.splice(si,1);touched(el);render();return;
+    case "del-drop":{const dEl=el.closest("[data-di]"),di=+dEl.dataset.di;dissolve(dEl,()=>{ex.sets[si].drops.splice(di,1);touched(el);render()});return}
+    case "del-set": dissolve(siEl,()=>{ex.sets.splice(si,1);touched(el);render()});return;
     case "toggle-set":{
       const s=ex.sets[si];
       if(!s.done){s.done=true;active.restFrom=Date.now();if(livePr(ex).sets.has(si))setTimeout(()=>toast(T().newPr),0)}
       else s.done=false;
-      saveActiveSoon();render();return}
+      saveActiveSoon();render();if(s.done)animIn(`[data-scope] section.ex[data-ei="${ei}"] [data-si="${si}"] .chk`,"pop");return}
     case "finish-open": ui.finishing=true;ui.keepTpl=false;ui.newTpl=false;ui.newTplName=active.name;render();return;
     case "finish-cancel": ui.finishing=false;render();return;
     case "finish-save": finishSave();return;
@@ -1183,14 +1228,14 @@ document.addEventListener("click",e=>{
     case "tpl-edit":{const t=templates.find(t=>t.id===id);if(!t)return;editing={id:t.id,isNew:false,data:clone({name:t.name,note:t.note||"",exercises:t.exercises||[]})};render();window.scrollTo(0,0);return}
     case "tpl-copy":{const t=templates.find(t=>t.id===id);if(!t)return;store.put("templates",uid(),{name:t.name+L.copySuffix,note:t.note||"",exercises:clone(t.exercises||[]),updatedAt:Date.now()}).then(()=>toast(L.copyMade)).catch(saveErr);return}
     case "tpl-del-ask": ui.confirm="tpl:"+id;render();return;
-    case "tpl-del-yes": ui.confirm=null;store.remove("templates",id).then(()=>toast(L.tplDeleted)).catch(saveErr);return;
+    case "tpl-del-yes": dissolve(el.closest(".card"),()=>{ui.confirm=null;store.remove("templates",id).then(()=>toast(L.tplDeleted)).catch(saveErr)});return;
     case "edit-save":{
       const d=editing.data;if(!d.name.trim()){toast(L.nameTpl);const ti=document.querySelector("[data-scope='edit'] .title-input");ti&&ti.focus();return}
       const body={name:d.name.trim(),note:(d.note||"").trim(),exercises:planFrom(d.exercises.filter(e=>(e.name||"").trim()||e.sets.length).map(e=>Object.assign({},e,{name:(e.name||"").trim()||L.exercise}))),updatedAt:Date.now()};
       store.put("templates",editing.id,body).then(()=>{editing=null;render();toast(L.tplSaved)}).catch(saveErr);return}
     case "edit-cancel": editing=null;render();return;
     case "ses-del-ask": ui.confirm="ses:"+id;render();return;
-    case "ses-del-yes": ui.confirm=null;store.remove("sessions",id).then(()=>toast(L.delFromHist)).catch(saveErr);return;
+    case "ses-del-yes": dissolve(el.closest("details.hist"),()=>{ui.confirm=null;store.remove("sessions",id).then(()=>toast(L.delFromHist)).catch(saveErr)});return;
     case "ses-to-tpl":{const s=sessions.find(s=>s.id===id);if(!s)return;editing={id:uid(),isNew:true,data:{name:s.name||"",note:"",exercises:planFrom(s.exercises||[])}};tab="templates";LS.set("podhod:tab",tab);render();window.scrollTo(0,0);return}
     case "seed": seed();return;
     case "day":{const ids=sessions.filter(s=>dayKey(s.finishedAt)===el.dataset.key).map(s=>s.id);if(!ids.length)return;
@@ -1209,7 +1254,7 @@ document.addEventListener("click",e=>{
     case "body-save": bodySave();return;
     case "body-metric": ui.bodyM=el.dataset.m;render();return;
     case "body-del-ask": ui.confirm="body:"+id;render();return;
-    case "body-del-yes": ui.confirm=null;store.remove("body",id).then(()=>toast(L.bodyDeleted)).catch(saveErr);return;
+    case "body-del-yes": dissolve(el.closest(".body-row"),()=>{ui.confirm=null;store.remove("body",id).then(()=>toast(L.bodyDeleted)).catch(saveErr)});return;
     case "prog-close": ui.prog=null;render();window.scrollTo(0,0);return;
     case "ptip": showPointTip(el);return;
     case "backup-import": $("#import-file").click();return;
@@ -1272,6 +1317,7 @@ setInterval(()=>{
   const r=document.querySelector("[data-clock='rest']");if(r&&active.restFrom){r.textContent=clock(Date.now()-active.restFrom);r.parentElement.hidden=false}
 },1000);
 
+document.addEventListener("touchstart",()=>{},{passive:true});
 /* ---------- boot ---------- */
 render();
 (async function boot(){
