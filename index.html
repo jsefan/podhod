@@ -276,6 +276,14 @@ details.hist.flash{box-shadow:inset 0 0 0 2px var(--accent)}
 .row-in{animation:row-in .26s cubic-bezier(.2,.8,.2,1)}
 .pop{animation:pop .32s cubic-bezier(.3,.7,.4,1.4)}
 @media (prefers-reduced-motion:reduce){.btn,.ib,.chk,.ex-row{transition:none}.enter,.row-in,.pop{animation:none}}
+.ph-row{display:flex;gap:6px;flex-wrap:wrap}
+.ph{width:64px;height:64px;border:0;padding:0;background:var(--sunk);overflow:hidden;cursor:pointer;clip-path:var(--cut)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.missing{display:none}
+.detail .ph{width:52px;height:52px}
+.viewer{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px)}
+.viewer[hidden]{display:none}
+.viewer img{max-width:100%;max-height:calc(100% - 80px);object-fit:contain}
 .pr-line{margin:0;font-size:13px;font-weight:700;color:var(--pink)}
 .set .n.pr{font-style:normal;font-size:17px}
 .pr-n{color:var(--accent);font-weight:700}
@@ -343,6 +351,8 @@ nav.tabs .dot{width:6px;height:6px;border-radius:50%;background:var(--pink)}
 </div></nav>
 <div class="toast" id="toast" hidden></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" hidden></div>
+<input type="file" id="photo-file" accept="image/*" hidden>
 <datalist id="exlist"></datalist>
 <input type="file" id="import-file" accept="application/json,.json" hidden>
 
@@ -359,7 +369,7 @@ en:{
   installB:"Install the app:", installT:"in Safari tap Share, then “Add to Home Screen”. Workouts logged in the browser won’t carry over to the installed app.", gotIt:"Got it",
   saveErr:"Couldn’t save: browser storage is full",
   backupH:"Backup", backupMeta:"Your workouts are stored only on this phone. Save a copy to Files or iCloud Drive so nothing is lost when you change phones.",
-  lastBackup:d=>` Last backup: ${d}.`, noBackup:" No backups yet.", csvBtn:"Export log (CSV)", tProgress:"Progress", noteW:"Workout note", notePhW:"How did it go? e.g. knee hurt", exNotePh:"Note, e.g. narrow grip", aNote:"Exercise note", aNoteBtn:"Add a note", tplNoteLbl:"Template note:", ss:"Superset", aSsLink:"Join with the next exercise into a superset", aSsUnlink:"Split the superset", streakH:"Streak", streakN:n=>`${n} ${n===1?"week":"weeks"} in a row`, streak0:"No streak yet. Reach the weekly goal to start one.", weekNow:(a,b)=>`This week: ${a} of ${b} workouts`, goalLbl:"Goal: workouts per week", aGoalDec:"Lower the goal", aGoalInc:"Raise the goal", musclesH:"Sets per muscle group", musclesEmpty:"No sets this week.", musclesNote:"Groups are guessed from exercise names.", prevWeek:"Previous week", nextWeek:"Next week", groups:{glutes:"Glutes",legs:"Legs",back:"Back",chest:"Chest",shoulders:"Shoulders",arms:"Arms",core:"Core",stretch:"Stretching",other:"Other"}, muscleLbl:"Muscle group", exFilterPh:"Find an exercise", segEx:"Exercises", exEmptyH:"No exercises yet", exEmptyT:"They appear after your first finished workout. Older workouts can be loaded in History → Restore from file.", exPickLbl:"Exercise", exNotFound:"No such exercise in your history", segWeek:"Week", sumStreak:n=>n===1?"week streak":"weeks streak", sumWeek:"this week", sumWeight:"weight, kg", exAll:n=>`Show all (${n})`, bodyH:"Body", bodyAdd:"Add measurements", bodyDate:"Date", bodyF:{weight:"Weight, kg",waist:"Waist, cm",hips:"Hips, cm",chest:"Chest, cm"}, bodyShort:{weight:"Weight",waist:"Waist",hips:"Hips",chest:"Chest"}, cm:"cm", bodySave:"Save", bodyEmpty:"Log your weight and measurements to see how they change.", bodySaved:"Saved", bodyFill:"Fill in at least one value", bodySince:d=>`since ${d}`, bodyDeleted:"Deleted", planPh:"Plan, e.g. 4×15", planAria:"Plan: sets × reps", planLbl:"plan",
+  lastBackup:d=>` Last backup: ${d}.`, noBackup:" No backups yet.", csvBtn:"Export log (CSV)", tProgress:"Progress", noteW:"Workout note", notePhW:"How did it go? e.g. knee hurt", exNotePh:"Note, e.g. narrow grip", aNote:"Exercise note", aNoteBtn:"Add a note", tplNoteLbl:"Template note:", ss:"Superset", aSsLink:"Join with the next exercise into a superset", aSsUnlink:"Split the superset", streakH:"Streak", streakN:n=>`${n} ${n===1?"week":"weeks"} in a row`, streak0:"No streak yet. Reach the weekly goal to start one.", weekNow:(a,b)=>`This week: ${a} of ${b} workouts`, goalLbl:"Goal: workouts per week", aGoalDec:"Lower the goal", aGoalInc:"Raise the goal", musclesH:"Sets per muscle group", musclesEmpty:"No sets this week.", musclesNote:"Groups are guessed from exercise names.", prevWeek:"Previous week", nextWeek:"Next week", groups:{glutes:"Glutes",legs:"Legs",back:"Back",chest:"Chest",shoulders:"Shoulders",arms:"Arms",core:"Core",stretch:"Stretching",other:"Other"}, muscleLbl:"Muscle group", exFilterPh:"Find an exercise", segEx:"Exercises", exEmptyH:"No exercises yet", exEmptyT:"They appear after your first finished workout. Older workouts can be loaded in History → Restore from file.", exPickLbl:"Exercise", aPhoto:"Add a photo", aPhotoOpen:"Open photo", photoDel:"Delete photo", photoClose:"Close", photoErr:"Couldn’t save the photo", exNotFound:"No such exercise in your history", segWeek:"Week", sumStreak:n=>n===1?"week streak":"weeks streak", sumWeek:"this week", sumWeight:"weight, kg", exAll:n=>`Show all (${n})`, bodyH:"Body", bodyAdd:"Add measurements", bodyDate:"Date", bodyF:{weight:"Weight, kg",waist:"Waist, cm",hips:"Hips, cm",chest:"Chest, cm"}, bodyShort:{weight:"Weight",waist:"Waist",hips:"Hips",chest:"Chest"}, cm:"cm", bodySave:"Save", bodyEmpty:"Log your weight and measurements to see how they change.", bodySaved:"Saved", bodyFill:"Fill in at least one value", bodySince:d=>`since ${d}`, bodyDeleted:"Deleted", planPh:"Plan, e.g. 4×15", planAria:"Plan: sets × reps", planLbl:"plan",
   newPr:"🏆 New record!", prLine:v=>`New record: ${v}`, prN:n=>`🏆 ${n}`, aPrSet:n=>`Set ${n}, new record`,
   progListH:"Progress", progListT:"Tap an exercise to see its chart and records.", progBack:"‹ Progress",
   progBest:"Record", progSessions:"Workouts", progLast:"Last time",
@@ -408,7 +418,7 @@ ru:{
   installB:"Установите приложение:", installT:"в Safari нажмите «Поделиться», затем «На экран „Домой“». Тренировки, записанные в браузере, в установленное приложение не перенесутся.", gotIt:"Понятно",
   saveErr:"Не удалось сохранить: память браузера заполнена",
   backupH:"Резервная копия", backupMeta:"Тренировки хранятся только на этом телефоне. Сохраняйте копию в «Файлы» или iCloud Drive, чтобы ничего не потерять при смене телефона.",
-  lastBackup:d=>` Последняя копия: ${d}.`, noBackup:" Копий ещё не было.", csvBtn:"Выгрузить журнал (CSV)", tProgress:"Прогресс", noteW:"Заметка к тренировке", notePhW:"Как прошло? Например, болело колено", exNotePh:"Заметка, например узкий хват", aNote:"Заметка к упражнению", aNoteBtn:"Добавить заметку", tplNoteLbl:"Заметка шаблона:", ss:"Суперсет", aSsLink:"Объединить со следующим упражнением в суперсет", aSsUnlink:"Разъединить суперсет", streakH:"Серия", streakN:n=>`${n} ${pl(n,"week")} подряд`, streak0:"Серии пока нет. Выполните цель на неделю, и она начнётся.", weekNow:(a,b)=>`Эта неделя: ${a} из ${b}`, goalLbl:"Цель: тренировок в неделю", aGoalDec:"Уменьшить цель", aGoalInc:"Увеличить цель", musclesH:"Подходы по мышцам", musclesEmpty:"На этой неделе подходов нет.", musclesNote:"Группа мышц определяется по названию упражнения.", prevWeek:"Предыдущая неделя", nextWeek:"Следующая неделя", groups:{glutes:"Ягодицы",legs:"Ноги",back:"Спина",chest:"Грудь",shoulders:"Плечи",arms:"Руки",core:"Пресс",stretch:"Растяжка",other:"Другое"}, muscleLbl:"Группа мышц", exFilterPh:"Найти упражнение", segEx:"Упражнения", exEmptyH:"Упражнений пока нет", exEmptyT:"Они появятся после первой завершённой тренировки. Старые тренировки можно загрузить: «История» → «Восстановить из файла».", exPickLbl:"Упражнение", exNotFound:"Такого упражнения нет в истории", segWeek:"Неделя", sumStreak:n=>pl(n,"week")+" подряд", sumWeek:"эта неделя", sumWeight:"вес, кг", exAll:n=>`Показать все (${n})`, bodyH:"Тело", bodyAdd:"Добавить замер", bodyDate:"Дата", bodyF:{weight:"Вес, кг",waist:"Талия, см",hips:"Бёдра, см",chest:"Грудь, см"}, bodyShort:{weight:"Вес",waist:"Талия",hips:"Бёдра",chest:"Грудь"}, cm:"см", bodySave:"Сохранить", bodyEmpty:"Записывайте вес и замеры, чтобы видеть, как они меняются.", bodySaved:"Замер сохранён", bodyFill:"Заполните хотя бы одно значение", bodySince:d=>`с ${d}`, bodyDeleted:"Удалено", planPh:"План, напр. 4×15", planAria:"План: подходы × повторения", planLbl:"план",
+  lastBackup:d=>` Последняя копия: ${d}.`, noBackup:" Копий ещё не было.", csvBtn:"Выгрузить журнал (CSV)", tProgress:"Прогресс", noteW:"Заметка к тренировке", notePhW:"Как прошло? Например, болело колено", exNotePh:"Заметка, например узкий хват", aNote:"Заметка к упражнению", aNoteBtn:"Добавить заметку", tplNoteLbl:"Заметка шаблона:", ss:"Суперсет", aSsLink:"Объединить со следующим упражнением в суперсет", aSsUnlink:"Разъединить суперсет", streakH:"Серия", streakN:n=>`${n} ${pl(n,"week")} подряд`, streak0:"Серии пока нет. Выполните цель на неделю, и она начнётся.", weekNow:(a,b)=>`Эта неделя: ${a} из ${b}`, goalLbl:"Цель: тренировок в неделю", aGoalDec:"Уменьшить цель", aGoalInc:"Увеличить цель", musclesH:"Подходы по мышцам", musclesEmpty:"На этой неделе подходов нет.", musclesNote:"Группа мышц определяется по названию упражнения.", prevWeek:"Предыдущая неделя", nextWeek:"Следующая неделя", groups:{glutes:"Ягодицы",legs:"Ноги",back:"Спина",chest:"Грудь",shoulders:"Плечи",arms:"Руки",core:"Пресс",stretch:"Растяжка",other:"Другое"}, muscleLbl:"Группа мышц", exFilterPh:"Найти упражнение", segEx:"Упражнения", exEmptyH:"Упражнений пока нет", exEmptyT:"Они появятся после первой завершённой тренировки. Старые тренировки можно загрузить: «История» → «Восстановить из файла».", exPickLbl:"Упражнение", aPhoto:"Добавить фото", aPhotoOpen:"Открыть фото", photoDel:"Удалить фото", photoClose:"Закрыть", photoErr:"Не удалось сохранить фото", exNotFound:"Такого упражнения нет в истории", segWeek:"Неделя", sumStreak:n=>pl(n,"week")+" подряд", sumWeek:"эта неделя", sumWeight:"вес, кг", exAll:n=>`Показать все (${n})`, bodyH:"Тело", bodyAdd:"Добавить замер", bodyDate:"Дата", bodyF:{weight:"Вес, кг",waist:"Талия, см",hips:"Бёдра, см",chest:"Грудь, см"}, bodyShort:{weight:"Вес",waist:"Талия",hips:"Бёдра",chest:"Грудь"}, cm:"см", bodySave:"Сохранить", bodyEmpty:"Записывайте вес и замеры, чтобы видеть, как они меняются.", bodySaved:"Замер сохранён", bodyFill:"Заполните хотя бы одно значение", bodySince:d=>`с ${d}`, bodyDeleted:"Удалено", planPh:"План, напр. 4×15", planAria:"План: подходы × повторения", planLbl:"план",
   newPr:"🏆 Новый рекорд!", prLine:v=>`Новый рекорд: ${v}`, prN:n=>`🏆 ${n}`, aPrSet:n=>`Подход ${n}, новый рекорд`,
   progListH:"Прогресс", progListT:"Нажмите на упражнение, чтобы увидеть график и рекорды.", progBack:"‹ Прогресс",
   progBest:"Рекорд", progSessions:"Тренировок", progLast:"Последний раз",
@@ -510,7 +520,7 @@ async function saveFile(text,name,type){
 }
 const fileDate=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 async function exportData(){
-  const data={app:"podhod",version:1,exportedAt:Date.now(),templates,sessions,body,muscles:LS.get("podhod:muscles",{}),weekGoal:weekGoal()};
+  const data={app:"podhod",version:1,exportedAt:Date.now(),templates,sessions,body,muscles:LS.get("podhod:muscles",{}),weekGoal:weekGoal(),photos:await photosForBackup()};
   const r=await saveFile(JSON.stringify(data),"podhod-"+fileDate()+".json","application/json");
   if(!r)return;LS.set("podhod:lastBackup",Date.now());render();if(r==="shared")toast(T().backupSaved);
 }
@@ -550,6 +560,7 @@ async function importData(file){
     if(Array.isArray(d.body))await store.mergeAny("body",d.body);
     if(d.muscles&&typeof d.muscles==="object")LS.set("podhod:muscles",Object.assign(LS.get("podhod:muscles",{}),d.muscles));
     if(d.weekGoal)LS.set("podhod:weekGoal",d.weekGoal);
+    if(d.photos&&typeof d.photos==="object"){await photosFromBackup(d.photos);render()}
     toast(T().restored(ns,nt));
   }catch(e){toast(T().notBackup)}
 }
@@ -807,6 +818,69 @@ async function bodySave(){
   try{await store.put("body",uid(),e);toast(L.bodySaved)}catch(err){saveErr()}
 }
 
+/* ---------- exercise photos: shrunk JPEGs in IndexedDB, exercises keep only their ids ---------- */
+const photoDB={
+  db:null,
+  open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open("podhod-photos",1);r.onupgradeneeded=()=>r.result.createObjectStore("p");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+  async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction("p",mode),st=t.objectStore("p");const out=fn(st);t.oncomplete=()=>res(out&&out.result);t.onerror=()=>rej(t.error)})},
+  put(id,blob){return this.tx("readwrite",st=>st.put(blob,id))},
+  get(id){return this.tx("readonly",st=>st.get(id))},
+  del(id){return this.tx("readwrite",st=>st.delete(id))},
+  keys(){return this.tx("readonly",st=>st.getAllKeys())}
+};
+const photoURL={};
+async function shrinkImage(file,max=1280,q=.72){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    return await new Promise(res=>c.toBlob(res,"image/jpeg",q));
+  }finally{URL.revokeObjectURL(url)}
+}
+// fill <img data-pid> after each render
+function hydratePhotos(){
+  document.querySelectorAll("img[data-pid]:not([src])").forEach(async img=>{
+    const id=img.dataset.pid;
+    if(!photoURL[id]){try{const b=await photoDB.get(id);if(!b){img.closest(".ph")?.classList.add("missing");return}photoURL[id]=URL.createObjectURL(b)}catch(e){return}}
+    img.src=photoURL[id];
+  });
+}
+const photoRow=(ex,editable)=>(ex.photos&&ex.photos.length)?`<div class="ph-row">${ex.photos.map(id=>`<button class="ph" data-act="photo-open" data-pid="${esc(id)}"${editable?' data-edit="1"':""} aria-label="${esc(T().aPhotoOpen)}"><img data-pid="${esc(id)}" alt=""></button>`).join("")}</div>`:"";
+function openViewer(pid,ctx){
+  ui.viewer=Object.assign({pid},ctx||{});
+  const v=$("#viewer"),L=T();
+  v.innerHTML=`<img data-pid="${esc(pid)}" alt=""><div class="row">${ctx&&ctx.edit?`<button class="btn ghost" data-act="photo-del">${L.photoDel}</button>`:""}<button class="btn primary" data-act="photo-close">${L.photoClose}</button></div>`;
+  v.hidden=false;hydratePhotos();
+}
+function closeViewer(){ui.viewer=null;const v=$("#viewer");v.hidden=true;v.innerHTML=""}
+async function addPhoto(file){
+  const t=ui.photoTarget;ui.photoTarget=null;if(!t||!file)return;
+  const obj=t.scope==="active"?active:(editing&&editing.data);const ex=obj&&obj.exercises[t.ei];if(!ex)return;
+  try{
+    const blob=await shrinkImage(file);if(!blob)throw new Error("shrink");
+    const id=uid();await photoDB.put(id,blob);photoURL[id]=URL.createObjectURL(blob);
+    ex.photos=[...(ex.photos||[]),id];if(t.scope==="active")saveActiveSoon();render();
+    const last=document.querySelector(`[data-scope] section.ex[data-ei="${t.ei}"] .ph:last-child`);if(last)animIn(last,"pop");
+  }catch(e){toast(T().photoErr)}
+}
+// photos referenced anywhere (history, templates, running workout)
+function usedPhotoIds(){
+  const ids=new Set(),add=exs=>(exs||[]).forEach(e=>(e.photos||[]).forEach(id=>ids.add(id)));
+  sessions.forEach(s=>add(s.exercises));templates.forEach(t=>add(t.exercises));if(active)add(active.exercises);if(editing)add(editing.data.exercises);
+  return ids;
+}
+async function photoGC(){try{const used=usedPhotoIds(),keys=await photoDB.keys();for(const k of keys)if(!used.has(k))await photoDB.del(k)}catch(e){}}
+const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+async function photosForBackup(){const out={};for(const id of usedPhotoIds()){try{const b=await photoDB.get(id);if(b)out[id]=await blobToDataURL(b)}catch(e){}}return out}
+async function photosFromBackup(map){
+  for(const [id,data] of Object.entries(map||{})){
+    if(typeof data!=="string"||!data.startsWith("data:image/"))continue;
+    try{const b=await (await fetch(data)).blob();await photoDB.put(id,b)}catch(e){}
+  }
+}
+
 /* ---------- motion ---------- */
 const reduceMotion=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 // play a one-shot CSS animation class on an element found after render
@@ -845,8 +919,9 @@ function dissolve(el,done){
 /* ---------- views ---------- */
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const ICON=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const I_CAM=ICON('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>');
 const I_NOTE=ICON('<path d="M14 4H5v16h10v-4"/><path d="M8 8h4M8 12h3M8 16h2"/><path d="M19.5 6.5l2 2L14 16h-2v-2z"/>'),I_LINK=ICON('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),I_UP=ICON('<path d="M12 19V5M6 11l6-6 6 6"/>'),I_DOWN=ICON('<path d="M12 5v14M6 13l6 6 6-6"/>'),I_DEL=ICON('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>');
-function exTools(ex,ei,total){const L=T();return `<span class="row ex-tools"><button class="ib${ex.note!=null?" on":""}" data-act="note-toggle" aria-label="${L.aNoteBtn}" title="${L.aNoteBtn}">${I_NOTE}</button>${ei<total-1?`<button class="ib${ex.ss?" on":""}" data-act="ss-toggle" aria-pressed="${!!ex.ss}" aria-label="${ex.ss?L.aSsUnlink:L.aSsLink}" title="${ex.ss?L.aSsUnlink:L.aSsLink}">${I_LINK}</button>`:""}<button class="ib" data-act="del-ex" aria-label="${L.remove}" title="${L.remove}">${I_DEL}</button></span>`}
+function exTools(ex,ei,total){const L=T();return `<span class="row ex-tools"><button class="ib${ex.note!=null?" on":""}" data-act="note-toggle" aria-label="${L.aNoteBtn}" title="${L.aNoteBtn}">${I_NOTE}</button><button class="ib${ex.photos&&ex.photos.length?" on":""}" data-act="photo-add" aria-label="${L.aPhoto}" title="${L.aPhoto}">${I_CAM}</button>${ei<total-1?`<button class="ib${ex.ss?" on":""}" data-act="ss-toggle" aria-pressed="${!!ex.ss}" aria-label="${ex.ss?L.aSsUnlink:L.aSsLink}" title="${ex.ss?L.aSsUnlink:L.aSsLink}">${I_LINK}</button>`:""}<button class="ib" data-act="del-ex" aria-label="${L.remove}" title="${L.remove}">${I_DEL}</button></span>`}
 const noteInp=ex=>ex.note!=null?`<input class="ex-note" data-f="exnote" value="${esc(ex.note)}" placeholder="${T().exNotePh}" aria-label="${T().aNote}" autocomplete="off">`:"";
 const DROP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5v5h5v5h6"/><path d="M17 12l3 3-3 3"/></svg>';
 function exBlock(ex,ei,scope,live,total){
@@ -874,7 +949,7 @@ function exBlock(ex,ei,scope,live,total){
     <div class="ex-head"><span class="ex-num">${ei+1}</span>
       <input class="ex-name" data-f="name" list="exlist" value="${esc(ex.name)}" placeholder="${L.exName}" aria-label="${L.exName}">
       <label class="plan-w"><span aria-hidden="true">${L.planLbl}</span><input class="plan" data-f="plan" value="${esc(ex.plan||"")}" placeholder="" aria-label="${L.planAria}" autocomplete="off"></label>
-    </div>${noteInp(ex)}${hint}${prLine}
+    </div>${noteInp(ex)}${photoRow(ex,true)}${hint}${prLine}
     <div class="sets">${rows}</div>
     <div class="ex-actions"><button class="btn small" data-act="add-set">${L.addSet}</button>${exTools(ex,ei,total)}
     </div></section>`;
@@ -885,7 +960,7 @@ function cardioBlock(ex,ei,live,total,hint){
   return `<section class="ex${live?"":" plan"}" data-ei="${ei}">
     <div class="ex-head"><span class="ex-num">${ei+1}</span>
       <input class="ex-name" data-f="name" list="exlist" value="${esc(ex.name)}" placeholder="${L.exName}" aria-label="${L.exName}">
-    </div>${noteInp(ex)}${hint}
+    </div>${noteInp(ex)}${photoRow(ex,true)}${hint}
     <div class="sets">
       <div class="setgrp" data-si="0"><div class="set main k-c${s.done?" is-done":""}">
         <input data-f="r" inputmode="decimal" enterkeyhint="done" value="${esc(s.r)}" placeholder="${L.min}" aria-label="${esc(L.aMin)}">${chk}</div></div></div>
@@ -1001,7 +1076,7 @@ function viewHistory(){
     const mins=s.startedAt?Math.max(1,Math.round((s.finishedAt-s.startedAt)/60000)):0;
     const conf=ui.confirm==="ses:"+s.id,pi=prIndex(),nPr=pi.bySes[s.id]||0;
     html+=`<details class="card hist" data-sid="${esc(s.id)}"><summary><div><h3>${esc(s.name||L.workout)}</h3><div class="meta">${esc(dLong(s.finishedAt))}${mins?` · ${mins} ${L.min}`:""}${nPr?` · <span class="pr-n">${esc(L.prN(nPr))}</span>`:""}</div></div><span class="chev">▶</span></summary>
-      <div class="detail">${exGroups(s.exercises||[],(e,ei)=>`<div class="dex"><span class="dex-top"><button class="dex-name" data-act="prog" data-key="${esc(exKey(e))}">${esc(e.name)} <span aria-hidden="true">›</span></button>${e.plan?`<span class="dplan">${esc(L.planLbl)} ${esc(e.plan)}</span>`:""}</span><span class="dsets">${e.sets.map((x,si)=>esc(setText(e,x))+(pi.marks.has(s.id+":"+ei+":"+si)?" 🏆":"")).join(" · ")}</span>${e.note?`<span class="dnote">✎ ${esc(e.note)}</span>`:""}</div>`,L.ss)}
+      <div class="detail">${exGroups(s.exercises||[],(e,ei)=>`<div class="dex"><span class="dex-top"><button class="dex-name" data-act="prog" data-key="${esc(exKey(e))}">${esc(e.name)} <span aria-hidden="true">›</span></button>${e.plan?`<span class="dplan">${esc(L.planLbl)} ${esc(e.plan)}</span>`:""}</span><span class="dsets">${e.sets.map((x,si)=>esc(setText(e,x))+(pi.marks.has(s.id+":"+ei+":"+si)?" 🏆":"")).join(" · ")}</span>${e.note?`<span class="dnote">✎ ${esc(e.note)}</span>`:""}${photoRow(e,false)}</div>`,L.ss)}
       ${s.note?`<div class="snote">✎ ${esc(s.note)}</div>`:""}
       <div class="row">${conf
         ?`<span class="muted">${L.delSesQ}</span><button class="btn danger small" data-act="ses-del-yes" data-id="${esc(s.id)}">${L.del}</button><button class="btn ghost small" data-act="confirm-no">${L.no}</button>`
@@ -1142,6 +1217,7 @@ function render(){
     ?`<div class="banner"><b>${L.installB}</b> ${L.installT} <button class="btn ghost small" data-act="hide-install">${L.gotIt}</button></div>`:"";
   if(!(ready.templates&&ready.sessions&&ready.active)){$("#main").innerHTML=`<p class="muted">${L.loading}</p>`;return}
   $("#main").innerHTML=tab==="workout"?viewWorkout():tab==="templates"?viewTemplates():tab==="progress"?viewProgressTab():viewHistory();
+  hydratePhotos();
   document.querySelectorAll("details.hist").forEach(d=>{if(openDetails.has(d.dataset.sid))d.open=true;d.addEventListener("toggle",()=>{if(!d.open)openDetails.delete(d.dataset.sid)})});
 }
 
@@ -1150,7 +1226,7 @@ const scopeObj=el=>{const s=el.closest("[data-scope]");if(!s)return null;return 
 const touched=el=>{const s=el.closest("[data-scope]");if(s&&s.dataset.scope==="active")saveActiveSoon()};
 const cleanDrops=s=>(s.drops||[]).filter(d=>String(d.w==null?"":d.w).trim()!==""||String(d.r==null?"":d.r).trim()!=="").map(d=>({w:d.w==null?"":d.w,r:d.r==null?"":d.r}));
 const withDrops=(o,s)=>{const d=cleanDrops(s);if(d.length)o.drops=d;return o};
-const exExtra=e=>{const o={};if((e.note||"").trim())o.note=e.note.trim();if(e.ss)o.ss=true;return o};
+const exExtra=e=>{const o={};if((e.note||"").trim())o.note=e.note.trim();if(e.ss)o.ss=true;if(e.photos&&e.photos.length)o.photos=[...e.photos];return o};
 const planFrom=exs=>exs.map(e=>Object.assign({name:e.name,kind:e.kind||"wr",plan:e.plan||"",sets:(e.sets||[]).map(s=>withDrops({w:s.w==null?"":s.w,r:s.r==null?"":s.r},s))},exExtra(e)));
 let wake=null;
 async function keepAwake(){try{if(active&&navigator.wakeLock&&document.visibilityState==="visible")wake=await navigator.wakeLock.request("screen")}catch(e){}}
@@ -1189,6 +1265,7 @@ function seed(){
 }
 
 document.addEventListener("click",e=>{
+  if(e.target.id==="viewer"){closeViewer();return}
   const el=e.target.closest("[data-act]");
   if(!el||(el.dataset.act!=="day"&&el.dataset.act!=="ptip"))hideTip();
   if(!el)return;
@@ -1244,6 +1321,11 @@ document.addEventListener("click",e=>{
     case "backup-export": exportData();return;
     case "export-csv": exportCsv();return;
     case "prog": ui.prog=null;ui.progEx=el.dataset.key;ui.progSeg="ex";ui.logAll=false;tab="progress";LS.set("podhod:tab",tab);render();window.scrollTo(0,0);return;
+    case "photo-add": ui.photoTarget={scope:el.closest("[data-scope]").dataset.scope,ei};$("#photo-file").click();return;
+    case "photo-open":{const ex2=el.dataset.edit&&ex?{edit:true,scope:el.closest("[data-scope]").dataset.scope,ei}:{};openViewer(el.dataset.pid,ex2);return}
+    case "photo-close": closeViewer();return;
+    case "photo-del":{const v=ui.viewer;if(!v)return;const o=v.scope==="active"?active:(editing&&editing.data);const e2=o&&o.exercises[v.ei];
+      dissolve($("#viewer img"),()=>{if(e2){e2.photos=(e2.photos||[]).filter(p=>p!==v.pid);if(!e2.photos.length)delete e2.photos;if(v.scope==="active")saveActiveSoon()}closeViewer();render()});return}
     case "note-toggle": if(ex.note==null){ex.note="";touched(el);render();const n=document.querySelector(`[data-ei="${ei}"] .ex-note`);n&&n.focus()}else if(!String(ex.note).trim()){delete ex.note;touched(el);render()}else{const n=document.querySelector(`[data-ei="${ei}"] .ex-note`);n&&n.focus()}return;
     case "ss-toggle": if(ex.ss)delete ex.ss;else ex.ss=true;touched(el);render();return;
     case "log-all": ui.logAll=true;render();return;
@@ -1263,6 +1345,7 @@ document.addEventListener("click",e=>{
   }
 });
 $("#lang").addEventListener("change",e=>{const v=e.target.value==="ru"?"ru":"en";if(v!==lang){lang=v;LS.set("podhod:lang",lang);refreshDatalist();render()}});
+$("#photo-file").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];addPhoto(f);e.target.value=""});
 $("#import-file").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)importData(f);e.target.value=""});
 document.addEventListener("input",e=>{
   const el=e.target;
@@ -1300,7 +1383,9 @@ document.addEventListener("change",e=>{
   const obj=scopeObj(el),exEl=el.closest("[data-ei]"),ex=obj&&exEl&&obj.exercises[+exEl.dataset.ei];
   if(ex){const lp=lastFor(el.value);let changed=false;
     if(lp&&!(ex.plan||"").trim()&&lp.ex.plan){ex.plan=lp.ex.plan;const pi=exEl.querySelector("[data-f='plan']");if(pi)pi.value=ex.plan;touched(el)}
-    if(lp&&ex.note==null&&lp.ex.note){ex.note=lp.ex.note;touched(el);render();return}}
+    if(lp&&!(ex.photos&&ex.photos.length)&&lp.ex.photos&&lp.ex.photos.length){ex.photos=[...lp.ex.photos];changed=true}
+    if(lp&&ex.note==null&&lp.ex.note){ex.note=lp.ex.note;changed=true}
+    if(changed){touched(el);render();return}}
   if(ex&&ex.kind!=="c"&&T().cardio.some(n=>norm(n)===norm(el.value))&&ex.sets.every(s=>String(s.w).trim()===""&&String(s.r).trim()==="")){
     ex.kind="c";ex.sets=[{w:"",r:"",done:false}];touched(el);render();return}
   const s=el.closest("[data-scope='active']");if(!s)return;
@@ -1327,6 +1412,7 @@ render();
   store.subscribe("body",docs=>{body=docs;if(ready.active)render()});
   try{active=await store.getActive()}catch(e){active=null}
   ready.active=true;render();if(active)keepAwake();
+  setTimeout(photoGC,4000);
 })();
 if("serviceWorker" in navigator&&location.protocol!=="file:"){
   // A new version takes over as soon as it is installed: save the running workout and reload once.
