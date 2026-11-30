@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Подход</title>
 <meta name="description" content="Workout log: templates, sets, history">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -147,7 +147,7 @@ button{cursor:pointer}
 .finish{background:var(--surface);box-shadow:inset 0 0 0 2px var(--pink);padding:16px;display:flex;flex-direction:column;gap:12px;clip-path:var(--card)}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .check input{width:20px;height:20px;margin-top:1px;accent-color:var(--pink);flex:none}
-.field{width:100%;min-height:46px;border:0;background:var(--sunk);color:var(--ink);padding:0 12px}
+.field{font-size:16px;width:100%;min-height:46px;border:0;background:var(--sunk);color:var(--ink);padding:0 12px}
 .field:focus{outline:none;box-shadow:inset 0 -3px 0 var(--accent)}
 textarea.field{padding:10px 12px;min-height:70px;resize:vertical}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -185,7 +185,7 @@ details.hist[open] summary .chev{transform:rotate(90deg)}
 .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ib.on{color:var(--pink)}
 .ib:disabled{opacity:.3}
-.ex-note{width:100%;min-height:36px;border:0;border-bottom:1.5px dashed #444;background:transparent;color:var(--ink);font-size:14px;font-style:italic;padding:4px 0;border-radius:0}
+.ex-note{width:100%;min-height:36px;border:0;border-bottom:1.5px dashed #444;background:transparent;color:var(--ink);font-size:16px;font-style:italic;padding:4px 0;border-radius:0}
 .ex-note:focus{outline:none;border-bottom:1.5px solid var(--accent)}
 .ss-grp{position:relative;display:flex;flex-direction:column;gap:6px;padding-left:12px;margin-bottom:14px;border-left:4px solid var(--pink)}
 .ss-grp>.ex{margin-bottom:0}
@@ -196,7 +196,7 @@ details.hist[open] summary .chev{transform:rotate(90deg)}
 .tpl-note{font-size:13px;color:var(--muted);margin:0 0 12px}
 .tpl-note b{color:var(--ink);font-weight:600}
 .wnote{display:flex;flex-direction:column;gap:6px;margin-top:16px}
-.wnote textarea{min-height:64px;padding:10px 12px;resize:vertical;font:inherit}
+.wnote textarea{min-height:64px;padding:10px 12px;resize:vertical;font:inherit;font-size:16px}
 details.hist.flash{box-shadow:inset 0 0 0 2px var(--accent)}
 .streak{display:flex;align-items:baseline;gap:12px}
 .streak-n{font-family:var(--display);font-style:italic;font-weight:900;font-size:64px;line-height:.9;color:var(--accent)}
@@ -223,7 +223,7 @@ details.hist.flash{box-shadow:inset 0 0 0 2px var(--accent)}
 .ex-pick input{font-family:var(--display);font-style:italic;font-weight:800;font-size:19px;text-transform:uppercase}
 .ex-pick input::placeholder{text-transform:none;font-family:var(--body);font-style:normal;font-weight:500;font-size:15px}
 .ex-pick select,.msel select{-webkit-appearance:none;appearance:none;border-radius:0;font-family:var(--display);font-style:italic;font-weight:800;font-size:19px;text-transform:uppercase;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%277%27%3E%3Cpath d=%27M0 0h12L6 7z%27 fill=%27%23FFE11A%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
-.msel select{font-size:15px;font-family:var(--body);font-style:normal;font-weight:500;text-transform:none}
+.msel select{font-size:16px;font-family:var(--body);font-style:normal;font-weight:500;text-transform:none}
 .seg-body .msel{flex-direction:row;align-items:center;gap:10px;max-width:none;margin:10px 0}
 .seg-body .msel select{min-height:38px;flex:1}
 .seg-body .chart-box{margin-top:14px}
@@ -330,6 +330,7 @@ nav.tabs .dot{width:6px;height:6px;border-radius:50%;background:var(--pink)}
 .top-r{display:flex;gap:10px;align-items:center;position:relative;z-index:1}
 .lang{-webkit-appearance:none;appearance:none;border:0;border-radius:0;min-height:32px;padding:0 26px 0 14px;background-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M0 0h10L5 6z%27 fill=%27%23141414%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;color:var(--accent-ink);font-family:var(--display);font-style:italic;font-weight:800;font-size:16px;letter-spacing:.04em;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
 @media (max-width:480px){.ex-head{flex-wrap:wrap}.ex-name{flex:1 1 calc(100% - 40px)}.kind,.plan-w{margin-left:30px}.title-input{font-size:32px}nav.tabs button{font-size:12px;letter-spacing:0;padding:0 2px;clip-path:none}nav.tabs button[aria-current="true"]{clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}.add-row>.btn{font-size:16px}}
+input,select,textarea{font-size:max(16px,1em)}
 </style>
 </head>
 <body>
@@ -891,9 +892,9 @@ function dissolve(el,done){
   const r=el.getBoundingClientRect();
   if(!r.width||!r.height){done();return}
   el.style.pointerEvents="none";
-  const pad=70,W=r.width+pad*2,H=r.height+pad*2,dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=document.documentElement.clientWidth,H=window.innerHeight,dpr=Math.min(2,window.devicePixelRatio||1),ox=r.left,oy=r.top;
   const cv=document.createElement("canvas");cv.width=W*dpr;cv.height=H*dpr;
-  Object.assign(cv.style,{position:"fixed",left:(r.left-pad)+"px",top:(r.top-pad)+"px",width:W+"px",height:H+"px",pointerEvents:"none",zIndex:40});
+  Object.assign(cv.style,{position:"fixed",left:"0",top:"0",width:W+"px",height:H+"px",pointerEvents:"none",zIndex:40});
   document.body.appendChild(cv);const ctx=cv.getContext("2d");ctx.scale(dpr,dpr);
   const area=r.width*r.height,step=Math.max(3,Math.round(Math.sqrt(area/2600)));
   const cols=["#4A4A4A","#3C3C3C","#5A5A5A","#4A4A4A","#3C3C3C","#FFFFFF","#FFE11A","#FF2E93","#4DFF2E"];
@@ -901,7 +902,7 @@ function dissolve(el,done){
   for(let y=0;y<r.height;y+=step)for(let x=0;x<r.width;x+=step){
     const c=Math.random()<.86?cols[Math.floor(Math.random()*5)]:cols[5+Math.floor(Math.random()*4)];
     const a=-Math.PI/2+(Math.random()-.3)*1.4,sp=.04+Math.random()*.09;
-    ps.push({x:pad+x,y:pad+y,vx:Math.cos(a)*sp+.03,vy:Math.sin(a)*sp,d:(x/r.width)*SWEEP+Math.random()*90,life:380+Math.random()*420,s:step*(.6+Math.random()*.6),c});
+    ps.push({x:ox+x,y:oy+y,vx:Math.cos(a)*sp+.03,vy:Math.sin(a)*sp,d:(x/r.width)*SWEEP+Math.random()*90,life:380+Math.random()*420,s:step*(.6+Math.random()*.6),c});
   }
   const t0=performance.now(),END=SWEEP+90+800;
   function frame(now){
