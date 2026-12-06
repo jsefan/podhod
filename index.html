@@ -284,6 +284,14 @@ details.hist.flash{box-shadow:inset 0 0 0 2px var(--accent)}
 .viewer{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px)}
 .viewer[hidden]{display:none}
 .viewer img{max-width:100%;max-height:calc(100% - 80px);object-fit:contain}
+.grip{flex:0 0 auto;width:34px;height:38px;display:grid;place-items:center;color:var(--muted);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;margin-right:6px}
+.grip svg{width:20px;height:20px;fill:currentColor}
+.grip:active{color:var(--accent)}
+section.ex{transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+section.ex.dragging{transition:none;position:relative;z-index:5;box-shadow:0 14px 30px rgba(0,0,0,.6);filter:brightness(1.12)}
+body.is-dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
+@keyframes drop-in{0%{transform:scale(1.03)}100%{transform:none}}
+.drop-in{animation:drop-in .25s ease-out}
 .pr-line{margin:0;font-size:13px;font-weight:700;color:var(--pink)}
 .set .n.pr{font-style:normal;font-size:17px}
 .pr-n{color:var(--accent);font-weight:700}
@@ -329,7 +337,7 @@ nav.tabs .dot{width:6px;height:6px;border-radius:50%;background:var(--pink)}
 .backup .meta{font-size:13px;color:var(--muted)}
 .top-r{display:flex;gap:10px;align-items:center;position:relative;z-index:1}
 .lang{-webkit-appearance:none;appearance:none;border:0;border-radius:0;min-height:32px;padding:0 26px 0 14px;background-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M0 0h10L5 6z%27 fill=%27%23141414%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;color:var(--accent-ink);font-family:var(--display);font-style:italic;font-weight:800;font-size:16px;letter-spacing:.04em;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
-@media (max-width:480px){.ex-head{flex-wrap:wrap}.ex-name{flex:1 1 calc(100% - 40px)}.kind,.plan-w{margin-left:30px}.title-input{font-size:32px}nav.tabs button{font-size:12px;letter-spacing:0;padding:0 2px;clip-path:none}nav.tabs button[aria-current="true"]{clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}.add-row>.btn{font-size:16px}}
+@media (max-width:480px){.ex-head{flex-wrap:wrap}.ex-name{flex:1 1 calc(100% - 80px)}.kind,.plan-w{margin-left:30px}.title-input{font-size:32px}nav.tabs button{font-size:12px;letter-spacing:0;padding:0 2px;clip-path:none}nav.tabs button[aria-current="true"]{clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}.add-row>.btn{font-size:16px}}
 input,select,textarea{font-size:max(16px,1em)}
 </style>
 </head>
@@ -370,7 +378,7 @@ en:{
   installB:"Install the app:", installT:"in Safari tap Share, then “Add to Home Screen”. Workouts logged in the browser won’t carry over to the installed app.", gotIt:"Got it",
   saveErr:"Couldn’t save: browser storage is full",
   backupH:"Backup", backupMeta:"Your workouts are stored only on this phone. Save a copy to Files or iCloud Drive so nothing is lost when you change phones.",
-  lastBackup:d=>` Last backup: ${d}.`, noBackup:" No backups yet.", csvBtn:"Export log (CSV)", tProgress:"Progress", noteW:"Workout note", notePhW:"How did it go? e.g. knee hurt", exNotePh:"Note, e.g. narrow grip", aNote:"Exercise note", aNoteBtn:"Add a note", tplNoteLbl:"Template note:", ss:"Superset", aSsLink:"Join with the next exercise into a superset", aSsUnlink:"Split the superset", streakH:"Streak", streakN:n=>`${n} ${n===1?"week":"weeks"} in a row`, streak0:"No streak yet. Reach the weekly goal to start one.", weekNow:(a,b)=>`This week: ${a} of ${b} workouts`, goalLbl:"Goal: workouts per week", aGoalDec:"Lower the goal", aGoalInc:"Raise the goal", musclesH:"Sets per muscle group", musclesEmpty:"No sets this week.", musclesNote:"Groups are guessed from exercise names.", prevWeek:"Previous week", nextWeek:"Next week", groups:{glutes:"Glutes",legs:"Legs",back:"Back",chest:"Chest",shoulders:"Shoulders",arms:"Arms",core:"Core",stretch:"Stretching",other:"Other"}, muscleLbl:"Muscle group", exFilterPh:"Find an exercise", segEx:"Exercises", exEmptyH:"No exercises yet", exEmptyT:"They appear after your first finished workout. Older workouts can be loaded in History → Restore from file.", exPickLbl:"Exercise", aPhoto:"Add a photo", aPhotoOpen:"Open photo", photoDel:"Delete photo", photoClose:"Close", photoErr:"Couldn’t save the photo", exNotFound:"No such exercise in your history", segWeek:"Week", sumStreak:n=>n===1?"week streak":"weeks streak", sumWeek:"this week", sumWeight:"weight, kg", exAll:n=>`Show all (${n})`, bodyH:"Body", bodyAdd:"Add measurements", bodyDate:"Date", bodyF:{weight:"Weight, kg",waist:"Waist, cm",hips:"Hips, cm",chest:"Chest, cm"}, bodyShort:{weight:"Weight",waist:"Waist",hips:"Hips",chest:"Chest"}, cm:"cm", bodySave:"Save", bodyEmpty:"Log your weight and measurements to see how they change.", bodySaved:"Saved", bodyFill:"Fill in at least one value", bodySince:d=>`since ${d}`, bodyDeleted:"Deleted", planPh:"Plan, e.g. 4×15", planAria:"Plan: sets × reps", planLbl:"plan",
+  lastBackup:d=>` Last backup: ${d}.`, noBackup:" No backups yet.", csvBtn:"Export log (CSV)", tProgress:"Progress", noteW:"Workout note", notePhW:"How did it go? e.g. knee hurt", exNotePh:"Note, e.g. narrow grip", aNote:"Exercise note", aNoteBtn:"Add a note", tplNoteLbl:"Template note:", ss:"Superset", aSsLink:"Join with the next exercise into a superset", aSsUnlink:"Split the superset", streakH:"Streak", streakN:n=>`${n} ${n===1?"week":"weeks"} in a row`, streak0:"No streak yet. Reach the weekly goal to start one.", weekNow:(a,b)=>`This week: ${a} of ${b} workouts`, goalLbl:"Goal: workouts per week", aGoalDec:"Lower the goal", aGoalInc:"Raise the goal", musclesH:"Sets per muscle group", musclesEmpty:"No sets this week.", musclesNote:"Groups are guessed from exercise names.", prevWeek:"Previous week", nextWeek:"Next week", groups:{glutes:"Glutes",legs:"Legs",back:"Back",chest:"Chest",shoulders:"Shoulders",arms:"Arms",core:"Core",stretch:"Stretching",other:"Other"}, muscleLbl:"Muscle group", exFilterPh:"Find an exercise", segEx:"Exercises", exEmptyH:"No exercises yet", exEmptyT:"They appear after your first finished workout. Older workouts can be loaded in History → Restore from file.", exPickLbl:"Exercise", aDrag:"Drag to reorder", aPhoto:"Add a photo", aPhotoOpen:"Open photo", photoDel:"Delete photo", photoClose:"Close", photoErr:"Couldn’t save the photo", exNotFound:"No such exercise in your history", segWeek:"Week", sumStreak:n=>n===1?"week streak":"weeks streak", sumWeek:"this week", sumWeight:"weight, kg", exAll:n=>`Show all (${n})`, bodyH:"Body", bodyAdd:"Add measurements", bodyDate:"Date", bodyF:{weight:"Weight, kg",waist:"Waist, cm",hips:"Hips, cm",chest:"Chest, cm"}, bodyShort:{weight:"Weight",waist:"Waist",hips:"Hips",chest:"Chest"}, cm:"cm", bodySave:"Save", bodyEmpty:"Log your weight and measurements to see how they change.", bodySaved:"Saved", bodyFill:"Fill in at least one value", bodySince:d=>`since ${d}`, bodyDeleted:"Deleted", planPh:"Plan, e.g. 4×15", planAria:"Plan: sets × reps", planLbl:"plan",
   newPr:"🏆 New record!", prLine:v=>`New record: ${v}`, prN:n=>`🏆 ${n}`, aPrSet:n=>`Set ${n}, new record`,
   progListH:"Progress", progListT:"Tap an exercise to see its chart and records.", progBack:"‹ Progress",
   progBest:"Record", progSessions:"Workouts", progLast:"Last time",
@@ -419,7 +427,7 @@ ru:{
   installB:"Установите приложение:", installT:"в Safari нажмите «Поделиться», затем «На экран „Домой“». Тренировки, записанные в браузере, в установленное приложение не перенесутся.", gotIt:"Понятно",
   saveErr:"Не удалось сохранить: память браузера заполнена",
   backupH:"Резервная копия", backupMeta:"Тренировки хранятся только на этом телефоне. Сохраняйте копию в «Файлы» или iCloud Drive, чтобы ничего не потерять при смене телефона.",
-  lastBackup:d=>` Последняя копия: ${d}.`, noBackup:" Копий ещё не было.", csvBtn:"Выгрузить журнал (CSV)", tProgress:"Прогресс", noteW:"Заметка к тренировке", notePhW:"Как прошло? Например, болело колено", exNotePh:"Заметка, например узкий хват", aNote:"Заметка к упражнению", aNoteBtn:"Добавить заметку", tplNoteLbl:"Заметка шаблона:", ss:"Суперсет", aSsLink:"Объединить со следующим упражнением в суперсет", aSsUnlink:"Разъединить суперсет", streakH:"Серия", streakN:n=>`${n} ${pl(n,"week")} подряд`, streak0:"Серии пока нет. Выполните цель на неделю, и она начнётся.", weekNow:(a,b)=>`Эта неделя: ${a} из ${b}`, goalLbl:"Цель: тренировок в неделю", aGoalDec:"Уменьшить цель", aGoalInc:"Увеличить цель", musclesH:"Подходы по мышцам", musclesEmpty:"На этой неделе подходов нет.", musclesNote:"Группа мышц определяется по названию упражнения.", prevWeek:"Предыдущая неделя", nextWeek:"Следующая неделя", groups:{glutes:"Ягодицы",legs:"Ноги",back:"Спина",chest:"Грудь",shoulders:"Плечи",arms:"Руки",core:"Пресс",stretch:"Растяжка",other:"Другое"}, muscleLbl:"Группа мышц", exFilterPh:"Найти упражнение", segEx:"Упражнения", exEmptyH:"Упражнений пока нет", exEmptyT:"Они появятся после первой завершённой тренировки. Старые тренировки можно загрузить: «История» → «Восстановить из файла».", exPickLbl:"Упражнение", aPhoto:"Добавить фото", aPhotoOpen:"Открыть фото", photoDel:"Удалить фото", photoClose:"Закрыть", photoErr:"Не удалось сохранить фото", exNotFound:"Такого упражнения нет в истории", segWeek:"Неделя", sumStreak:n=>pl(n,"week")+" подряд", sumWeek:"эта неделя", sumWeight:"вес, кг", exAll:n=>`Показать все (${n})`, bodyH:"Тело", bodyAdd:"Добавить замер", bodyDate:"Дата", bodyF:{weight:"Вес, кг",waist:"Талия, см",hips:"Бёдра, см",chest:"Грудь, см"}, bodyShort:{weight:"Вес",waist:"Талия",hips:"Бёдра",chest:"Грудь"}, cm:"см", bodySave:"Сохранить", bodyEmpty:"Записывайте вес и замеры, чтобы видеть, как они меняются.", bodySaved:"Замер сохранён", bodyFill:"Заполните хотя бы одно значение", bodySince:d=>`с ${d}`, bodyDeleted:"Удалено", planPh:"План, напр. 4×15", planAria:"План: подходы × повторения", planLbl:"план",
+  lastBackup:d=>` Последняя копия: ${d}.`, noBackup:" Копий ещё не было.", csvBtn:"Выгрузить журнал (CSV)", tProgress:"Прогресс", noteW:"Заметка к тренировке", notePhW:"Как прошло? Например, болело колено", exNotePh:"Заметка, например узкий хват", aNote:"Заметка к упражнению", aNoteBtn:"Добавить заметку", tplNoteLbl:"Заметка шаблона:", ss:"Суперсет", aSsLink:"Объединить со следующим упражнением в суперсет", aSsUnlink:"Разъединить суперсет", streakH:"Серия", streakN:n=>`${n} ${pl(n,"week")} подряд`, streak0:"Серии пока нет. Выполните цель на неделю, и она начнётся.", weekNow:(a,b)=>`Эта неделя: ${a} из ${b}`, goalLbl:"Цель: тренировок в неделю", aGoalDec:"Уменьшить цель", aGoalInc:"Увеличить цель", musclesH:"Подходы по мышцам", musclesEmpty:"На этой неделе подходов нет.", musclesNote:"Группа мышц определяется по названию упражнения.", prevWeek:"Предыдущая неделя", nextWeek:"Следующая неделя", groups:{glutes:"Ягодицы",legs:"Ноги",back:"Спина",chest:"Грудь",shoulders:"Плечи",arms:"Руки",core:"Пресс",stretch:"Растяжка",other:"Другое"}, muscleLbl:"Группа мышц", exFilterPh:"Найти упражнение", segEx:"Упражнения", exEmptyH:"Упражнений пока нет", exEmptyT:"Они появятся после первой завершённой тренировки. Старые тренировки можно загрузить: «История» → «Восстановить из файла».", exPickLbl:"Упражнение", aDrag:"Перетащите, чтобы поменять порядок", aPhoto:"Добавить фото", aPhotoOpen:"Открыть фото", photoDel:"Удалить фото", photoClose:"Закрыть", photoErr:"Не удалось сохранить фото", exNotFound:"Такого упражнения нет в истории", segWeek:"Неделя", sumStreak:n=>pl(n,"week")+" подряд", sumWeek:"эта неделя", sumWeight:"вес, кг", exAll:n=>`Показать все (${n})`, bodyH:"Тело", bodyAdd:"Добавить замер", bodyDate:"Дата", bodyF:{weight:"Вес, кг",waist:"Талия, см",hips:"Бёдра, см",chest:"Грудь, см"}, bodyShort:{weight:"Вес",waist:"Талия",hips:"Бёдра",chest:"Грудь"}, cm:"см", bodySave:"Сохранить", bodyEmpty:"Записывайте вес и замеры, чтобы видеть, как они меняются.", bodySaved:"Замер сохранён", bodyFill:"Заполните хотя бы одно значение", bodySince:d=>`с ${d}`, bodyDeleted:"Удалено", planPh:"План, напр. 4×15", planAria:"План: подходы × повторения", planLbl:"план",
   newPr:"🏆 Новый рекорд!", prLine:v=>`Новый рекорд: ${v}`, prN:n=>`🏆 ${n}`, aPrSet:n=>`Подход ${n}, новый рекорд`,
   progListH:"Прогресс", progListT:"Нажмите на упражнение, чтобы увидеть график и рекорды.", progBack:"‹ Прогресс",
   progBest:"Рекорд", progSessions:"Тренировок", progLast:"Последний раз",
@@ -920,6 +928,7 @@ function dissolve(el,done){
 /* ---------- views ---------- */
 const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const ICON=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const I_GRIP='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 const I_CAM=ICON('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>');
 const I_NOTE=ICON('<path d="M14 4H5v16h10v-4"/><path d="M8 8h4M8 12h3M8 16h2"/><path d="M19.5 6.5l2 2L14 16h-2v-2z"/>'),I_LINK=ICON('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),I_UP=ICON('<path d="M12 19V5M6 11l6-6 6 6"/>'),I_DOWN=ICON('<path d="M12 5v14M6 13l6 6 6-6"/>'),I_DEL=ICON('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>');
 function exTools(ex,ei,total){const L=T();return `<span class="row ex-tools"><button class="ib${ex.note!=null?" on":""}" data-act="note-toggle" aria-label="${L.aNoteBtn}" title="${L.aNoteBtn}">${I_NOTE}</button><button class="ib${ex.photos&&ex.photos.length?" on":""}" data-act="photo-add" aria-label="${L.aPhoto}" title="${L.aPhoto}">${I_CAM}</button>${ei<total-1?`<button class="ib${ex.ss?" on":""}" data-act="ss-toggle" aria-pressed="${!!ex.ss}" aria-label="${ex.ss?L.aSsUnlink:L.aSsLink}" title="${ex.ss?L.aSsUnlink:L.aSsLink}">${I_LINK}</button>`:""}<button class="ib" data-act="del-ex" aria-label="${L.remove}" title="${L.remove}">${I_DEL}</button></span>`}
@@ -948,7 +957,7 @@ function exBlock(ex,ei,scope,live,total){
   }).join("");
   return `<section class="ex${live?"":" plan"}" data-ei="${ei}">
     <div class="ex-head"><span class="ex-num">${ei+1}</span>
-      <input class="ex-name" data-f="name" list="exlist" value="${esc(ex.name)}" placeholder="${L.exName}" aria-label="${L.exName}">
+      <input class="ex-name" data-f="name" list="exlist" value="${esc(ex.name)}" placeholder="${L.exName}" aria-label="${L.exName}">${total>1?`<span class="grip" role="button" aria-label="${L.aDrag}" title="${L.aDrag}">${I_GRIP}</span>`:""}
       <label class="plan-w"><span aria-hidden="true">${L.planLbl}</span><input class="plan" data-f="plan" value="${esc(ex.plan||"")}" placeholder="" aria-label="${L.planAria}" autocomplete="off"></label>
     </div>${noteInp(ex)}${photoRow(ex,true)}${hint}${prLine}
     <div class="sets">${rows}</div>
@@ -960,7 +969,7 @@ function cardioBlock(ex,ei,live,total,hint){
   const chk=live?`<button class="chk" data-act="toggle-set" aria-pressed="${!!s.done}" aria-label="${esc(L.aCardioDone)}">${CHECK}</button>`:"";
   return `<section class="ex${live?"":" plan"}" data-ei="${ei}">
     <div class="ex-head"><span class="ex-num">${ei+1}</span>
-      <input class="ex-name" data-f="name" list="exlist" value="${esc(ex.name)}" placeholder="${L.exName}" aria-label="${L.exName}">
+      <input class="ex-name" data-f="name" list="exlist" value="${esc(ex.name)}" placeholder="${L.exName}" aria-label="${L.exName}">${total>1?`<span class="grip" role="button" aria-label="${L.aDrag}" title="${L.aDrag}">${I_GRIP}</span>`:""}
     </div>${noteInp(ex)}${photoRow(ex,true)}${hint}
     <div class="sets">
       <div class="setgrp" data-si="0"><div class="set main k-c${s.done?" is-done":""}">
@@ -1404,6 +1413,50 @@ setInterval(()=>{
 },1000);
 
 document.addEventListener("touchstart",()=>{},{passive:true});
+/* ---------- reorder exercises by dragging the grip ---------- */
+let drag=null;
+document.addEventListener("pointerdown",e=>{
+  const g=e.target.closest&&e.target.closest(".grip");if(!g)return;
+  const sec=g.closest("section.ex"),scope=sec&&sec.closest("[data-scope]");if(!scope)return;
+  const obj=scopeObj(sec);if(!obj||obj.exercises.length<2)return;
+  e.preventDefault();hideTip();
+  const secs=[...scope.querySelectorAll("section.ex")],sy=window.scrollY;
+  const mids=secs.map(x=>{const r=x.getBoundingClientRect();return r.top+sy+r.height/2});
+  const from=+sec.dataset.ei,h=sec.getBoundingClientRect().height;
+  drag={sec,secs,mids,from,to:from,h,y0:e.clientY+sy,obj,id:e.pointerId,lastY:e.clientY};
+  try{g.setPointerCapture(e.pointerId)}catch(err){}
+  sec.classList.add("dragging");document.body.classList.add("is-dragging");
+  drag.timer=setInterval(()=>{if(!drag)return;const y=drag.lastY,edge=110,nav=document.querySelector("nav.tabs"),bottom=(nav?nav.getBoundingClientRect().top:innerHeight);
+    if(y<edge)window.scrollBy(0,-Math.ceil((edge-y)/6));else if(y>bottom-edge)window.scrollBy(0,Math.ceil((y-(bottom-edge))/6));dragMove()},16);
+});
+function dragMove(){
+  if(!drag)return;
+  const dy=drag.lastY+window.scrollY-drag.y0,center=drag.mids[drag.from]+dy;
+  let to=drag.from;
+  for(let i=drag.from+1;i<drag.mids.length;i++)if(center>drag.mids[i])to=i;
+  for(let i=drag.from-1;i>=0;i--)if(center<drag.mids[i])to=i;
+  drag.to=to;drag.sec.style.transform=`translateY(${dy}px) scale(1.02)`;
+  const shift=drag.h+12;
+  drag.secs.forEach((x,i)=>{if(i===drag.from)return;
+    x.style.transform=(to>drag.from&&i>drag.from&&i<=to)?`translateY(${-shift}px)`:(to<drag.from&&i<drag.from&&i>=to)?`translateY(${shift}px)`:""});
+}
+document.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();drag.lastY=e.clientY;dragMove()},{passive:false});
+function dragEnd(e){
+  if(!drag||(e&&e.pointerId!==drag.id))return;
+  const d=drag;drag=null;clearInterval(d.timer);document.body.classList.remove("is-dragging");
+  d.secs.forEach(x=>{x.style.transform="";x.classList.remove("dragging")});
+  if(d.to!==d.from){
+    const exs=d.obj.exercises;
+    // a moved exercise leaves its superset: unlink it and the one that pointed at it
+    if(d.from>0&&exs[d.from-1].ss)delete exs[d.from-1].ss;
+    const [it]=exs.splice(d.from,1);delete it.ss;exs.splice(d.to,0,it);
+    const sc=d.sec.closest("[data-scope]");if(sc&&sc.dataset.scope==="active")saveActiveSoon();
+    render();animIn(`[data-scope] section.ex[data-ei="${d.to}"]`,"drop-in");
+  }
+}
+document.addEventListener("pointerup",dragEnd);
+document.addEventListener("pointercancel",dragEnd);
+
 /* ---------- boot ---------- */
 render();
 (async function boot(){
