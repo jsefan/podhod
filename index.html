@@ -292,7 +292,10 @@ section.ex.dragging{transition:none;position:relative;z-index:5;box-shadow:0 14p
 body.is-dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 @keyframes drop-in{0%{transform:scale(1.03)}100%{transform:none}}
 .drop-in{animation:drop-in .25s ease-out}
-.toast.has-undo{display:flex;align-items:center;gap:14px;padding:6px 8px 6px 18px;white-space:nowrap}
+.toast.has-undo{display:flex;align-items:center;gap:14px;padding:6px 8px 10px 18px;white-space:nowrap;top:calc(env(safe-area-inset-top,0px) + var(--hdr,66px) + 10px);bottom:auto;overflow:hidden;animation:toast-down .22s cubic-bezier(.2,.8,.2,1)}
+.toast.has-undo .tbar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--pink);transform-origin:left;transform:scaleX(0);animation:toast-fill 6s linear forwards}
+@keyframes toast-fill{to{transform:scaleX(1)}}
+@keyframes toast-down{from{opacity:0;translate:0 -12px}to{opacity:1;translate:0 0}}
 .toast .undo{border:0;background:var(--accent-ink);color:var(--accent);font-family:var(--display);font-style:italic;font-weight:800;font-size:16px;letter-spacing:.04em;text-transform:uppercase;padding:8px 14px;cursor:pointer;clip-path:var(--cut)}
 .ex-actions{margin-top:10px}
 .ex-tools [data-act="del-ex"]{margin-left:14px}
@@ -496,7 +499,7 @@ function toast(t){undoFn=null;const el=$("#toast");el.classList.remove("has-undo
 // toast with an Undo button; fn restores what was deleted
 function toastUndo(t,fn){
   const el=$("#toast");undoFn=fn;el.classList.add("has-undo");
-  el.innerHTML=`<span>${esc(t)}</span><button class="undo" data-act="undo">${esc(T().undo)}</button>`;
+  el.innerHTML=`<span>${esc(t)}</span><button class="undo" data-act="undo">${esc(T().undo)}</button><i class="tbar" aria-hidden="true"></i>`;
   el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;undoFn=null},6000);
 }
 
