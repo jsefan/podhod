@@ -297,6 +297,9 @@ body.is-dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .toast.has-undo .tbar{position:absolute;left:0;bottom:0;height:4px;width:calc(100% - 8px);background:var(--pink);transform-origin:left;transform:scaleX(0);animation:toast-fill 6s linear forwards}
 @keyframes toast-fill{to{transform:scaleX(1)}}
 @keyframes toast-down{from{opacity:0;translate:0 -12px}to{opacity:1;translate:0 0}}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + var(--hdr,66px) + 10px);z-index:45;display:flex;flex-direction:column;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 32px);pointer-events:none}
+.toasts .toast{position:relative;left:auto;top:auto;bottom:auto;transform:none;pointer-events:auto;max-width:100%}
+.toasts .toast.leaving{transition:opacity .2s,translate .2s;opacity:0;translate:0 -8px}
 .toast .undo{border:0;background:var(--accent-ink);color:var(--accent);font-family:var(--display);font-style:italic;font-weight:800;font-size:16px;letter-spacing:.04em;text-transform:uppercase;padding:8px 14px;cursor:pointer;clip-path:var(--cut)}
 .ex-actions{margin-top:10px}
 .ex-tools [data-act="del-ex"]{margin-left:14px}
@@ -367,6 +370,7 @@ input,select,textarea{font-size:max(16px,1em)}
   <button data-act="tab" data-tab="progress" id="tab-progress"></button>
 </div></nav>
 <div class="toast" id="toast" hidden></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" hidden></div>
 <input type="file" id="photo-file" accept="image/*" hidden>
@@ -498,10 +502,18 @@ const clock=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/36
 let toastT,undoFn=null;
 function toast(t){undoFn=null;const el=$("#toast");el.classList.remove("has-undo");el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600)}
 // toast with an Undo button; fn restores what was deleted
+const undoFns={};
+function dropToast(id){
+  const el=document.querySelector(`#toasts [data-tid="${id}"]`);delete undoFns[id];if(!el)return;
+  clearTimeout(+el.dataset.timer);el.classList.add("leaving");setTimeout(()=>el.remove(),200);
+}
 function toastUndo(t,fn){
-  const el=$("#toast");undoFn=fn;el.classList.add("has-undo");
-  el.innerHTML=`<span>${esc(t)}</span><button class="undo" data-act="undo">${esc(T().undo)}</button><i class="tbar" aria-hidden="true"></i>`;
-  el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;undoFn=null},6000);
+  const box=$("#toasts"),id=uid();undoFns[id]=fn;
+  const el=document.createElement("div");el.className="toast has-undo";el.dataset.tid=id;el.setAttribute("role","status");
+  el.innerHTML=`<span>${esc(t)}</span><button class="undo" data-act="undo" data-tid="${id}">${esc(T().undo)}</button><i class="tbar" aria-hidden="true"></i>`;
+  box.appendChild(el);
+  el.dataset.timer=setTimeout(()=>dropToast(id),6000);
+  const all=box.querySelectorAll(".toast:not(.leaving)");if(all.length>4)dropToast(all[0].dataset.tid);
 }
 
 /* ---------- storage: on this phone only (localStorage) ---------- */
@@ -912,6 +924,7 @@ function animIn(sel,cls){if(reduceMotion())return;const el=typeof sel==="string"
 // "Dust": the element is wiped away left→right while it breaks into particles that drift up and fade.
 function dissolve(el,done){
   if(!el||reduceMotion()){done();return}
+  if(el.dataset.dissolving)return;el.dataset.dissolving="1";let called=false;
   const r=el.getBoundingClientRect();
   if(!r.width||!r.height){done();return}
   el.style.pointerEvents="none";
@@ -935,7 +948,8 @@ function dissolve(el,done){
     for(const q of ps){const age=t-q.d;if(age<0||age>q.life)continue;
       const k=age/q.life;ctx.globalAlpha=1-k;ctx.fillStyle=q.c;
       ctx.fillRect(q.x+q.vx*age,q.y+q.vy*age-k*k*20,q.s*(1-k*.5),q.s*(1-k*.5))}
-    if(t<END)requestAnimationFrame(frame);else{cv.remove();done()}
+    if(!called&&t>=SWEEP+60){called=true;done()}
+    if(t<END)requestAnimationFrame(frame);else{cv.remove();if(!called)done()}
   }
   requestAnimationFrame(frame);
 }
@@ -1308,13 +1322,13 @@ document.addEventListener("click",e=>{
     case "start-tpl":{const t=templates.find(t=>t.id===id);if(t)startWorkout(t.name,clone(t.exercises||[]),t.id);return}
     case "repeat":{const s=sessions.find(s=>s.id===id);if(s)startWorkout(s.name,clone(s.exercises||[]),s.templateId&&templates.some(t=>t.id===s.templateId)?s.templateId:null);return}
     case "add-ex":{obj.exercises.push({name:"",kind:"wr",sets:[{w:"",r:"",done:false}]});touched(el);render();const secs=document.querySelectorAll("[data-scope] section.ex"),last=secs[secs.length-1];if(last){animIn(last,"enter");last.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"center"})}const ins=document.querySelectorAll(".ex-name");ins[ins.length-1]&&ins[ins.length-1].focus({preventScroll:true});return}
-    case "del-ex":{const sc=el.closest("[data-scope]").dataset.scope,before=clone(obj.exercises),owner=sc==="active"?active&&active.id:editing&&editing.id;dissolve(exEl,()=>{obj.exercises.splice(ei,1);touched(el);render();toastUndo(L.exDeleted,()=>{const o=sc==="active"?(active&&active.id===owner?active:null):(editing&&editing.id===owner?editing.data:null);if(!o)return;o.exercises=before;if(sc==="active")saveActiveSoon();render()})});return}
+    case "del-ex":{const sc=el.closest("[data-scope]").dataset.scope,owner=sc==="active"?active&&active.id:editing&&editing.id,live=()=>sc==="active"?(active&&active.id===owner?active:null):(editing&&editing.id===owner?editing.data:null),done=()=>{if(sc==="active")saveActiveSoon();render()};const item=obj.exercises[ei];dissolve(exEl,()=>{const k=obj.exercises.indexOf(item);if(k<0)return;obj.exercises.splice(k,1);touched(el);render();toastUndo(L.exDeleted,()=>{const o=live();if(!o||o.exercises.includes(item))return;o.exercises.splice(Math.min(ei,o.exercises.length),0,item);done()})});return}
     case "move-ex":{const j=ei+(+el.dataset.d);if(j<0||j>=obj.exercises.length)return;const t=obj.exercises[ei];obj.exercises[ei]=obj.exercises[j];obj.exercises[j]=t;touched(el);render();return}
     case "add-set": ex.sets.push({w:"",r:"",done:false});touched(el);render();animIn(`[data-scope] section.ex[data-ei="${ei}"] .setgrp:last-child`,"row-in");return;
     case "add-drop":{const s=ex.sets[si];s.drops=s.drops||[];s.drops.push({w:"",r:""});touched(el);render();
       const inp=document.querySelector(`[data-ei="${ei}"] [data-si="${si}"] [data-di="${s.drops.length-1}"] input`);inp&&inp.focus();return}
-    case "del-drop":{const sc=el.closest("[data-scope]").dataset.scope,before=clone(obj.exercises),owner=sc==="active"?active&&active.id:editing&&editing.id;const dEl=el.closest("[data-di]"),di=+dEl.dataset.di;dissolve(dEl,()=>{ex.sets[si].drops.splice(di,1);touched(el);render();toastUndo(L.dropDeleted,()=>{const o=sc==="active"?(active&&active.id===owner?active:null):(editing&&editing.id===owner?editing.data:null);if(!o)return;o.exercises=before;if(sc==="active")saveActiveSoon();render()})});return}
-    case "del-set":{const sc=el.closest("[data-scope]").dataset.scope,before=clone(obj.exercises),owner=sc==="active"?active&&active.id:editing&&editing.id;dissolve(siEl,()=>{ex.sets.splice(si,1);touched(el);render();toastUndo(L.setDeleted,()=>{const o=sc==="active"?(active&&active.id===owner?active:null):(editing&&editing.id===owner?editing.data:null);if(!o)return;o.exercises=before;if(sc==="active")saveActiveSoon();render()})});return}
+    case "del-drop":{const sc=el.closest("[data-scope]").dataset.scope,owner=sc==="active"?active&&active.id:editing&&editing.id,live=()=>sc==="active"?(active&&active.id===owner?active:null):(editing&&editing.id===owner?editing.data:null),done=()=>{if(sc==="active")saveActiveSoon();render()};const dEl=el.closest("[data-di]"),di=+dEl.dataset.di,st=ex.sets[si],item=st.drops[di];dissolve(dEl,()=>{const k=st.drops.indexOf(item);if(k<0)return;st.drops.splice(k,1);touched(el);render();toastUndo(L.dropDeleted,()=>{const o=live();if(!o||!o.exercises.some(e=>e.sets.includes(st))||st.drops.includes(item))return;st.drops.splice(Math.min(di,st.drops.length),0,item);done()})});return}
+    case "del-set":{const sc=el.closest("[data-scope]").dataset.scope,owner=sc==="active"?active&&active.id:editing&&editing.id,live=()=>sc==="active"?(active&&active.id===owner?active:null):(editing&&editing.id===owner?editing.data:null),done=()=>{if(sc==="active")saveActiveSoon();render()};const exo=ex,item=ex.sets[si];dissolve(siEl,()=>{const k=exo.sets.indexOf(item);if(k<0)return;exo.sets.splice(k,1);touched(el);render();toastUndo(L.setDeleted,()=>{const o=live();if(!o||!o.exercises.includes(exo)||exo.sets.includes(item))return;exo.sets.splice(Math.min(si,exo.sets.length),0,item);done()})});return}
     case "toggle-set":{
       const s=ex.sets[si];
       if(!s.done){s.done=true;active.restFrom=Date.now();if(livePr(ex).sets.has(si))setTimeout(()=>toast(T().newPr),0)}
@@ -1346,7 +1360,7 @@ document.addEventListener("click",e=>{
     case "backup-export": exportData();return;
     case "export-csv": exportCsv();return;
     case "prog": ui.prog=null;ui.progEx=el.dataset.key;ui.progSeg="ex";ui.logAll=false;tab="progress";LS.set("podhod:tab",tab);render();window.scrollTo(0,0);return;
-    case "undo":{const f=undoFn;undoFn=null;$("#toast").hidden=true;clearTimeout(toastT);if(f)f();return}
+    case "undo":{const tid=el.dataset.tid,f=undoFns[tid];dropToast(tid);if(f)f();return}
     case "photo-add": ui.photoTarget={scope:el.closest("[data-scope]").dataset.scope,ei};$("#photo-file").click();return;
     case "photo-open":{const ex2=el.dataset.edit&&ex?{edit:true,scope:el.closest("[data-scope]").dataset.scope,ei}:{};openViewer(el.dataset.pid,ex2);return}
     case "photo-close": closeViewer();return;
