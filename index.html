@@ -303,6 +303,11 @@ body.is-dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .toast .undo{border:0;background:var(--accent-ink);color:var(--accent);font-family:var(--display);font-style:italic;font-weight:800;font-size:16px;letter-spacing:.04em;text-transform:uppercase;padding:8px 14px;cursor:pointer;clip-path:var(--cut)}
 .ex-actions{margin-top:10px}
 .ex-tools [data-act="del-ex"]{margin-left:14px}
+.wdate{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;background:var(--surface);color:var(--ink);font-family:var(--display);font-style:italic;font-weight:800;font-size:18px;text-transform:uppercase;clip-path:var(--cut);cursor:pointer}
+.wdate.past{background:var(--accent);color:var(--accent-ink)}
+.clocks .meta{font-size:13px;color:var(--muted)}
+.wdate-c{font-size:12px;font-style:normal;opacity:.8}
+.wdate input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;cursor:pointer}
 .pr-line{margin:0;font-size:13px;font-weight:700;color:var(--pink)}
 .set .n.pr{font-style:normal;font-size:17px}
 .pr-n{color:var(--accent);font-weight:700}
@@ -390,7 +395,7 @@ en:{
   installB:"Install the app:", installT:"in Safari tap Share, then “Add to Home Screen”. Workouts logged in the browser won’t carry over to the installed app.", gotIt:"Got it",
   saveErr:"Couldn’t save: browser storage is full",
   backupH:"Backup", backupMeta:"Your workouts are stored only on this phone. Save a copy to Files or iCloud Drive so nothing is lost when you change phones.",
-  lastBackup:d=>` Last backup: ${d}.`, noBackup:" No backups yet.", csvBtn:"Export log (CSV)", tProgress:"Progress", noteW:"Workout note", notePhW:"How did it go? e.g. knee hurt", exNotePh:"Note, e.g. narrow grip", aNote:"Exercise note", aNoteBtn:"Add a note", tplNoteLbl:"Template note:", ss:"Superset", aSsLink:"Join with the next exercise into a superset", aSsUnlink:"Split the superset", streakH:"Streak", streakN:n=>`${n} ${n===1?"week":"weeks"} in a row`, streak0:"No streak yet. Reach the weekly goal to start one.", weekNow:(a,b)=>`This week: ${a} of ${b} workouts`, goalLbl:"Goal: workouts per week", aGoalDec:"Lower the goal", aGoalInc:"Raise the goal", musclesH:"Sets per muscle group", musclesEmpty:"No sets this week.", musclesNote:"Groups are guessed from exercise names.", prevWeek:"Previous week", nextWeek:"Next week", groups:{glutes:"Glutes",legs:"Legs",back:"Back",chest:"Chest",shoulders:"Shoulders",arms:"Arms",core:"Core",stretch:"Stretching",other:"Other"}, muscleLbl:"Muscle group", exFilterPh:"Find an exercise", segEx:"Exercises", exEmptyH:"No exercises yet", exEmptyT:"They appear after your first finished workout. Older workouts can be loaded in History → Restore from file.", exPickLbl:"Exercise", undo:"Undo", exDeleted:"Exercise deleted", setDeleted:"Set deleted", dropDeleted:"Drop deleted", aDrag:"Drag to reorder", aPhoto:"Add a photo", aPhotoOpen:"Open photo", photoDel:"Delete photo", photoClose:"Close", photoErr:"Couldn’t save the photo", exNotFound:"No such exercise in your history", segWeek:"Week", sumStreak:n=>n===1?"week streak":"weeks streak", sumWeek:"this week", sumWeight:"weight, kg", exAll:n=>`Show all (${n})`, bodyH:"Body", bodyAdd:"Add measurements", bodyDate:"Date", bodyF:{weight:"Weight, kg",waist:"Waist, cm",hips:"Hips, cm",chest:"Chest, cm"}, bodyShort:{weight:"Weight",waist:"Waist",hips:"Hips",chest:"Chest"}, cm:"cm", bodySave:"Save", bodyEmpty:"Log your weight and measurements to see how they change.", bodySaved:"Saved", bodyFill:"Fill in at least one value", bodySince:d=>`since ${d}`, bodyDeleted:"Deleted", planPh:"Plan, e.g. 4×15", planAria:"Plan: sets × reps", planLbl:"plan",
+  lastBackup:d=>` Last backup: ${d}.`, noBackup:" No backups yet.", csvBtn:"Export log (CSV)", tProgress:"Progress", noteW:"Workout note", notePhW:"How did it go? e.g. knee hurt", exNotePh:"Note, e.g. narrow grip", aNote:"Exercise note", aNoteBtn:"Add a note", tplNoteLbl:"Template note:", ss:"Superset", aSsLink:"Join with the next exercise into a superset", aSsUnlink:"Split the superset", streakH:"Streak", streakN:n=>`${n} ${n===1?"week":"weeks"} in a row`, streak0:"No streak yet. Reach the weekly goal to start one.", weekNow:(a,b)=>`This week: ${a} of ${b} workouts`, goalLbl:"Goal: workouts per week", aGoalDec:"Lower the goal", aGoalInc:"Raise the goal", musclesH:"Sets per muscle group", musclesEmpty:"No sets this week.", musclesNote:"Groups are guessed from exercise names.", prevWeek:"Previous week", nextWeek:"Next week", groups:{glutes:"Glutes",legs:"Legs",back:"Back",chest:"Chest",shoulders:"Shoulders",arms:"Arms",core:"Core",stretch:"Stretching",other:"Other"}, muscleLbl:"Muscle group", exFilterPh:"Find an exercise", segEx:"Exercises", exEmptyH:"No exercises yet", exEmptyT:"They appear after your first finished workout. Older workouts can be loaded in History → Restore from file.", exPickLbl:"Exercise", today:"Today", wDateAria:"Workout date", pastNote:"past workout: no timer", undo:"Undo", exDeleted:"Exercise deleted", setDeleted:"Set deleted", dropDeleted:"Drop deleted", aDrag:"Drag to reorder", aPhoto:"Add a photo", aPhotoOpen:"Open photo", photoDel:"Delete photo", photoClose:"Close", photoErr:"Couldn’t save the photo", exNotFound:"No such exercise in your history", segWeek:"Week", sumStreak:n=>n===1?"week streak":"weeks streak", sumWeek:"this week", sumWeight:"weight, kg", exAll:n=>`Show all (${n})`, bodyH:"Body", bodyAdd:"Add measurements", bodyDate:"Date", bodyF:{weight:"Weight, kg",waist:"Waist, cm",hips:"Hips, cm",chest:"Chest, cm"}, bodyShort:{weight:"Weight",waist:"Waist",hips:"Hips",chest:"Chest"}, cm:"cm", bodySave:"Save", bodyEmpty:"Log your weight and measurements to see how they change.", bodySaved:"Saved", bodyFill:"Fill in at least one value", bodySince:d=>`since ${d}`, bodyDeleted:"Deleted", planPh:"Plan, e.g. 4×15", planAria:"Plan: sets × reps", planLbl:"plan",
   newPr:"🏆 New record!", prLine:v=>`New record: ${v}`, prN:n=>`🏆 ${n}`, aPrSet:n=>`Set ${n}, new record`,
   progListH:"Progress", progListT:"Tap an exercise to see its chart and records.", progBack:"‹ Progress",
   progBest:"Record", progSessions:"Workouts", progLast:"Last time",
@@ -439,7 +444,7 @@ ru:{
   installB:"Установите приложение:", installT:"в Safari нажмите «Поделиться», затем «На экран „Домой“». Тренировки, записанные в браузере, в установленное приложение не перенесутся.", gotIt:"Понятно",
   saveErr:"Не удалось сохранить: память браузера заполнена",
   backupH:"Резервная копия", backupMeta:"Тренировки хранятся только на этом телефоне. Сохраняйте копию в «Файлы» или iCloud Drive, чтобы ничего не потерять при смене телефона.",
-  lastBackup:d=>` Последняя копия: ${d}.`, noBackup:" Копий ещё не было.", csvBtn:"Выгрузить журнал (CSV)", tProgress:"Прогресс", noteW:"Заметка к тренировке", notePhW:"Как прошло? Например, болело колено", exNotePh:"Заметка, например узкий хват", aNote:"Заметка к упражнению", aNoteBtn:"Добавить заметку", tplNoteLbl:"Заметка шаблона:", ss:"Суперсет", aSsLink:"Объединить со следующим упражнением в суперсет", aSsUnlink:"Разъединить суперсет", streakH:"Серия", streakN:n=>`${n} ${pl(n,"week")} подряд`, streak0:"Серии пока нет. Выполните цель на неделю, и она начнётся.", weekNow:(a,b)=>`Эта неделя: ${a} из ${b}`, goalLbl:"Цель: тренировок в неделю", aGoalDec:"Уменьшить цель", aGoalInc:"Увеличить цель", musclesH:"Подходы по мышцам", musclesEmpty:"На этой неделе подходов нет.", musclesNote:"Группа мышц определяется по названию упражнения.", prevWeek:"Предыдущая неделя", nextWeek:"Следующая неделя", groups:{glutes:"Ягодицы",legs:"Ноги",back:"Спина",chest:"Грудь",shoulders:"Плечи",arms:"Руки",core:"Пресс",stretch:"Растяжка",other:"Другое"}, muscleLbl:"Группа мышц", exFilterPh:"Найти упражнение", segEx:"Упражнения", exEmptyH:"Упражнений пока нет", exEmptyT:"Они появятся после первой завершённой тренировки. Старые тренировки можно загрузить: «История» → «Восстановить из файла».", exPickLbl:"Упражнение", undo:"Отменить", exDeleted:"Упражнение удалено", setDeleted:"Подход удалён", dropDeleted:"Дроп удалён", aDrag:"Перетащите, чтобы поменять порядок", aPhoto:"Добавить фото", aPhotoOpen:"Открыть фото", photoDel:"Удалить фото", photoClose:"Закрыть", photoErr:"Не удалось сохранить фото", exNotFound:"Такого упражнения нет в истории", segWeek:"Неделя", sumStreak:n=>pl(n,"week")+" подряд", sumWeek:"эта неделя", sumWeight:"вес, кг", exAll:n=>`Показать все (${n})`, bodyH:"Тело", bodyAdd:"Добавить замер", bodyDate:"Дата", bodyF:{weight:"Вес, кг",waist:"Талия, см",hips:"Бёдра, см",chest:"Грудь, см"}, bodyShort:{weight:"Вес",waist:"Талия",hips:"Бёдра",chest:"Грудь"}, cm:"см", bodySave:"Сохранить", bodyEmpty:"Записывайте вес и замеры, чтобы видеть, как они меняются.", bodySaved:"Замер сохранён", bodyFill:"Заполните хотя бы одно значение", bodySince:d=>`с ${d}`, bodyDeleted:"Удалено", planPh:"План, напр. 4×15", planAria:"План: подходы × повторения", planLbl:"план",
+  lastBackup:d=>` Последняя копия: ${d}.`, noBackup:" Копий ещё не было.", csvBtn:"Выгрузить журнал (CSV)", tProgress:"Прогресс", noteW:"Заметка к тренировке", notePhW:"Как прошло? Например, болело колено", exNotePh:"Заметка, например узкий хват", aNote:"Заметка к упражнению", aNoteBtn:"Добавить заметку", tplNoteLbl:"Заметка шаблона:", ss:"Суперсет", aSsLink:"Объединить со следующим упражнением в суперсет", aSsUnlink:"Разъединить суперсет", streakH:"Серия", streakN:n=>`${n} ${pl(n,"week")} подряд`, streak0:"Серии пока нет. Выполните цель на неделю, и она начнётся.", weekNow:(a,b)=>`Эта неделя: ${a} из ${b}`, goalLbl:"Цель: тренировок в неделю", aGoalDec:"Уменьшить цель", aGoalInc:"Увеличить цель", musclesH:"Подходы по мышцам", musclesEmpty:"На этой неделе подходов нет.", musclesNote:"Группа мышц определяется по названию упражнения.", prevWeek:"Предыдущая неделя", nextWeek:"Следующая неделя", groups:{glutes:"Ягодицы",legs:"Ноги",back:"Спина",chest:"Грудь",shoulders:"Плечи",arms:"Руки",core:"Пресс",stretch:"Растяжка",other:"Другое"}, muscleLbl:"Группа мышц", exFilterPh:"Найти упражнение", segEx:"Упражнения", exEmptyH:"Упражнений пока нет", exEmptyT:"Они появятся после первой завершённой тренировки. Старые тренировки можно загрузить: «История» → «Восстановить из файла».", exPickLbl:"Упражнение", today:"Сегодня", wDateAria:"Дата тренировки", pastNote:"запись задним числом, без таймера", undo:"Отменить", exDeleted:"Упражнение удалено", setDeleted:"Подход удалён", dropDeleted:"Дроп удалён", aDrag:"Перетащите, чтобы поменять порядок", aPhoto:"Добавить фото", aPhotoOpen:"Открыть фото", photoDel:"Удалить фото", photoClose:"Закрыть", photoErr:"Не удалось сохранить фото", exNotFound:"Такого упражнения нет в истории", segWeek:"Неделя", sumStreak:n=>pl(n,"week")+" подряд", sumWeek:"эта неделя", sumWeight:"вес, кг", exAll:n=>`Показать все (${n})`, bodyH:"Тело", bodyAdd:"Добавить замер", bodyDate:"Дата", bodyF:{weight:"Вес, кг",waist:"Талия, см",hips:"Бёдра, см",chest:"Грудь, см"}, bodyShort:{weight:"Вес",waist:"Талия",hips:"Бёдра",chest:"Грудь"}, cm:"см", bodySave:"Сохранить", bodyEmpty:"Записывайте вес и замеры, чтобы видеть, как они меняются.", bodySaved:"Замер сохранён", bodyFill:"Заполните хотя бы одно значение", bodySince:d=>`с ${d}`, bodyDeleted:"Удалено", planPh:"План, напр. 4×15", planAria:"План: подходы × повторения", planLbl:"план",
   newPr:"🏆 Новый рекорд!", prLine:v=>`Новый рекорд: ${v}`, prN:n=>`🏆 ${n}`, aPrSet:n=>`Подход ${n}, новый рекорд`,
   progListH:"Прогресс", progListT:"Нажмите на упражнение, чтобы увидеть график и рекорды.", progBack:"‹ Прогресс",
   progBest:"Рекорд", progSessions:"Тренировок", progLast:"Последний раз",
@@ -497,6 +502,8 @@ const fmt=v=>{const n=num(v);const s=Number.isInteger(n)?String(n):String(Math.r
 const norm=s=>String(s||"").trim().toLowerCase().replace(/ё/g,"е");
 const dLong=ts=>new Date(ts).toLocaleDateString(loc(),{weekday:"short",day:"numeric",month:"long"});
 const dShort=ts=>new Date(ts).toLocaleDateString(loc(),{day:"numeric",month:"short"});
+const isoDay=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const isoToTs=iso=>{const [y,m,d]=iso.split("-").map(Number);const n=new Date();return new Date(y,m-1,d,n.getHours(),n.getMinutes()).getTime()};
 const monthTitle=d=>d.toLocaleDateString(loc(),{month:"long",year:"numeric"}).replace(" г.","");
 const clock=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(ss).padStart(2,"0")};
 let toastT,undoFn=null;
@@ -965,7 +972,7 @@ const noteInp=ex=>ex.note!=null?`<input class="ex-note" data-f="exnote" value="$
 const DROP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5v5h5v5h6"/><path d="M17 12l3 3-3 3"/></svg>';
 function exBlock(ex,ei,scope,live,total){
   const L=T(),k=ex.kind||"wr";
-  const last=live?lastFor(ex.name,active&&active.startedAt):null;
+  const last=live?lastFor(ex.name,active&&(active.date?new Date(isoToTs(active.date)).setHours(0,0,0,0):active.startedAt)):null;
   const hint=live?`<p class="hint" data-hint>${hintHtml(last)}</p>`:"";
   const pr=live?livePr(ex):{sets:new Set(),top:null};
   const prLine=pr.top?`<p class="pr-line">🏆 ${esc(L.prLine(scoreText(k,pr.top)))}</p>`:"";
@@ -1035,8 +1042,9 @@ function viewWorkout(){
     <div class="wbar">
       <input class="title-input" data-f="title" value="${esc(active.name)}" placeholder="${L.workout}" aria-label="${L.workout}">
       <div class="clocks">
-        <span class="clock"><span class="eyebrow">${L.inProgress}</span><span class="num" data-clock="total">${clock(Date.now()-active.startedAt)}</span></span>
-        <span class="clock rest" ${active.restFrom?"":"hidden"}><span class="eyebrow">${L.rest}</span><span class="num" data-clock="rest">${active.restFrom?clock(Date.now()-active.restFrom):""}</span></span>
+        <label class="wdate${active.date?" past":""}"><span class="wdate-t">${active.date?esc(dShort(isoToTs(active.date))):L.today}</span><span class="wdate-c" aria-hidden="true">▾</span><input type="date" id="w-date" value="${active.date||isoDay(Date.now())}" max="${isoDay(Date.now())}" aria-label="${L.wDateAria}"></label>
+        ${active.date?`<span class="meta">${L.pastNote}</span>`:`<span class="clock"><span class="eyebrow">${L.inProgress}</span><span class="num" data-clock="total">${clock(Date.now()-active.startedAt)}</span></span>
+        <span class="clock rest" ${active.restFrom?"":"hidden"}><span class="eyebrow">${L.rest}</span><span class="num" data-clock="rest">${active.restFrom?clock(Date.now()-active.restFrom):""}</span></span>`}
       </div>
     </div>
     ${(()=>{const tn=active.templateId&&(templates.find(t=>t.id===active.templateId)||{}).note;return tn?`<p class="tpl-note"><b>${L.tplNoteLbl}</b> ${esc(tn)}</p>`:""})()}
@@ -1286,7 +1294,8 @@ async function finishSave(){
     exs=exs.filter(e=>e.sets.length);if(exs.length)delete exs[exs.length-1].ss;
   if(!exs.length){toast(L.fillOne);return}
   const keep=$("#opt-keep")&&$("#opt-keep").checked, mk=$("#opt-new")&&$("#opt-new").checked, nm=($("#opt-name")&&$("#opt-name").value.trim())||active.name;
-  const ses={name:(active.name||"").trim()||L.workout,templateId:active.templateId,startedAt:active.startedAt,finishedAt:Date.now(),exercises:exs};if((active.note||"").trim())ses.note=active.note.trim();
+  const past=active.date&&active.date<isoDay(Date.now());
+  const ses={name:(active.name||"").trim()||L.workout,templateId:active.templateId,startedAt:past?null:active.startedAt,finishedAt:past?isoToTs(active.date):Date.now(),exercises:exs};if((active.note||"").trim())ses.note=active.note.trim();
   try{
     await store.put("sessions",active.id,ses);
     if(keep){const t=templates.find(t=>t.id===active.templateId);if(t)await store.put("templates",t.id,Object.assign({},t,{exercises:planFrom(exs),updatedAt:Date.now()}))}
@@ -1294,6 +1303,7 @@ async function finishSave(){
   }catch(e){saveErr(e);return}
   active=null;ui.finishing=false;ui.keepTpl=false;ui.newTpl=false;ui.newTplName="";flushActive();
   try{wake&&wake.release()}catch(e){} wake=null;
+  {const d=new Date(ses.finishedAt);cal.y=d.getFullYear();cal.m=d.getMonth()}
   tab="history";LS.set("podhod:tab",tab);render();window.scrollTo(0,0);toast(L.saved);
 }
 
@@ -1389,7 +1399,7 @@ $("#photo-file").addEventListener("change",e=>{const f=e.target.files&&e.target.
 $("#import-file").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)importData(f);e.target.value=""});
 document.addEventListener("input",e=>{
   const el=e.target;
-  if(el.id==="import-file")return;
+  if(el.id==="import-file"||el.id==="w-date")return;
   if(el.id==="ex-filter"){ui.exFilter=el.value;document.querySelectorAll(".prog-list .ex-row").forEach(c=>c.hidden=exRowHidden(c.dataset.n,+c.dataset.i));const m=$(".ex-more");if(m)m.hidden=!!norm(el.value);return}
   if(el.id&&el.id.startsWith("body-"))return;
   if(el.id==="opt-new"){ui.newTpl=el.checked;$("#opt-name").hidden=!el.checked;return}
@@ -1414,6 +1424,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{
   const el=e.target;
+  if(el.id==="w-date"){if(!active)return;const v=el.value,today=isoDay(Date.now());if(!v||v>=today)delete active.date;else active.date=v;saveActiveSoon();render();return}
   if(el.id==="ex-pick"){const q=norm(el.value);if(!q)return;const list=exerciseList();
     const hit=list.find(e=>norm(e.name)===q)||list.find(e=>norm(e.name).includes(q));
     if(!hit){toast(T().exNotFound);return}
@@ -1429,7 +1440,7 @@ document.addEventListener("change",e=>{
   if(ex&&ex.kind!=="c"&&T().cardio.some(n=>norm(n)===norm(el.value))&&ex.sets.every(s=>String(s.w).trim()===""&&String(s.r).trim()==="")){
     ex.kind="c";ex.sets=[{w:"",r:"",done:false}];touched(el);render();return}
   const s=el.closest("[data-scope='active']");if(!s)return;
-  const h=el.closest("[data-ei]").querySelector("[data-hint]");if(h)h.innerHTML=hintHtml(lastFor(el.value,active&&active.startedAt));
+  const h=el.closest("[data-ei]").querySelector("[data-hint]");if(h)h.innerHTML=hintHtml(lastFor(el.value,active&&(active.date?new Date(isoToTs(active.date)).setHours(0,0,0,0):active.startedAt)));
 });
 document.addEventListener("keydown",e=>{
   if(e.key==="Enter"&&e.target.id==="ex-pick"){e.preventDefault();e.target.blur();return}
