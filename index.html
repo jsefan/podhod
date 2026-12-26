@@ -308,6 +308,23 @@ body.is-dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
 .clocks .meta{font-size:13px;color:var(--muted)}
 .day{cursor:pointer}
 .day.future{opacity:.35;cursor:default}
+.day.sched::after{content:"";position:absolute;left:50%;bottom:6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--accent)}
+.day.future.sched{opacity:.85;cursor:pointer}
+.dp-plan{color:var(--accent)}
+.remind{position:relative;background:var(--surface);box-shadow:inset 4px 0 0 var(--accent);padding:12px 44px 12px 16px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;clip-path:var(--card)}
+.remind.anim{animation:row-in .3s cubic-bezier(.2,.8,.2,1)}
+.rem-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rem-row b{font-family:var(--display);font-style:italic;font-weight:900;font-size:24px;text-transform:uppercase;color:var(--accent);line-height:1.1;min-width:0;overflow-wrap:anywhere}
+.rem-x{position:absolute;top:4px;right:4px}
+.plan-card h3{overflow-wrap:anywhere}
+.plan-card.ended{opacity:.55}
+.pf{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pf-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pf input[type=date]{-webkit-appearance:none;appearance:none;display:block;line-height:46px;min-width:0}
+.pf input[type=date]::-webkit-date-and-time-value{text-align:left}
+.wd-pick{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wd{min-height:42px;border:0;padding:0;background:var(--sunk);color:var(--ink);font-family:var(--display);font-style:italic;font-weight:800;font-size:16px;text-transform:uppercase;cursor:pointer;clip-path:var(--cut)}
+.wd.on{background:var(--accent);color:var(--accent-ink)}
 .day.sel{box-shadow:inset 0 0 0 2px var(--ink)}
 .day-panel{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);animation:row-in .22s cubic-bezier(.2,.8,.2,1)}
 .dp-head{display:flex;align-items:center;justify-content:space-between}
@@ -403,7 +420,7 @@ en:{
   installB:"Install the app:", installT:"in Safari tap Share, then “Add to Home Screen”. Workouts logged in the browser won’t carry over to the installed app.", gotIt:"Got it",
   saveErr:"Couldn’t save: browser storage is full",
   backupH:"Backup", backupMeta:"Your workouts are stored only on this phone. Save a copy to Files or iCloud Drive so nothing is lost when you change phones.",
-  lastBackup:d=>` Last backup: ${d}.`, noBackup:" No backups yet.", csvBtn:"Export log (CSV)", tProgress:"Progress", noteW:"Workout note", notePhW:"How did it go? e.g. knee hurt", exNotePh:"Note, e.g. narrow grip", aNote:"Exercise note", aNoteBtn:"Add a note", tplNoteLbl:"Template note:", ss:"Superset", aSsLink:"Join with the next exercise into a superset", aSsUnlink:"Split the superset", streakH:"Streak", streakN:n=>`${n} ${n===1?"week":"weeks"} in a row`, streak0:"No streak yet. Reach the weekly goal to start one.", weekNow:(a,b)=>`This week: ${a} of ${b} workouts`, goalLbl:"Goal: workouts per week", aGoalDec:"Lower the goal", aGoalInc:"Raise the goal", musclesH:"Sets per muscle group", musclesEmpty:"No sets this week.", musclesNote:"Groups are guessed from exercise names.", prevWeek:"Previous week", nextWeek:"Next week", groups:{glutes:"Glutes",legs:"Legs",back:"Back",chest:"Chest",shoulders:"Shoulders",arms:"Arms",core:"Core",stretch:"Stretching",other:"Other"}, muscleLbl:"Muscle group", exFilterPh:"Find an exercise", segEx:"Exercises", exEmptyH:"No exercises yet", exEmptyT:"They appear after your first finished workout. Older workouts can be loaded in History → Restore from file.", exPickLbl:"Exercise", today:"Today", logDay:"+ Log a workout", pastDay:"＋ Past day", pastDayAria:"Log a workout for a past day", pastStarted:d=>`Logging a workout for ${d}`, wDateAria:"Workout date", pastNote:"past workout: no timer", undo:"Undo", exDeleted:"Exercise deleted", setDeleted:"Set deleted", dropDeleted:"Drop deleted", aDrag:"Drag to reorder", aPhoto:"Add a photo", aPhotoOpen:"Open photo", photoDel:"Delete photo", photoClose:"Close", photoErr:"Couldn’t save the photo", exNotFound:"No such exercise in your history", segWeek:"Week", sumStreak:n=>n===1?"week streak":"weeks streak", sumWeek:"this week", sumWeight:"weight, kg", exAll:n=>`Show all (${n})`, bodyH:"Body", bodyAdd:"Add measurements", bodyDate:"Date", bodyF:{weight:"Weight, kg",waist:"Waist, cm",hips:"Hips, cm",chest:"Chest, cm"}, bodyShort:{weight:"Weight",waist:"Waist",hips:"Hips",chest:"Chest"}, cm:"cm", bodySave:"Save", bodyEmpty:"Log your weight and measurements to see how they change.", bodySaved:"Saved", bodyFill:"Fill in at least one value", bodySince:d=>`since ${d}`, bodyDeleted:"Deleted", planPh:"Plan, e.g. 4×15", planAria:"Plan: sets × reps", planLbl:"plan",
+  lastBackup:d=>` Last backup: ${d}.`, noBackup:" No backups yet.", csvBtn:"Export log (CSV)", tProgress:"Progress", noteW:"Workout note", notePhW:"How did it go? e.g. knee hurt", exNotePh:"Note, e.g. narrow grip", aNote:"Exercise note", aNoteBtn:"Add a note", tplNoteLbl:"Template note:", ss:"Superset", aSsLink:"Join with the next exercise into a superset", aSsUnlink:"Split the superset", streakH:"Streak", streakN:n=>`${n} ${n===1?"week":"weeks"} in a row`, streak0:"No streak yet. Reach the weekly goal to start one.", weekNow:(a,b)=>`This week: ${a} of ${b} workouts`, goalLbl:"Goal: workouts per week", aGoalDec:"Lower the goal", aGoalInc:"Raise the goal", musclesH:"Sets per muscle group", musclesEmpty:"No sets this week.", musclesNote:"Groups are guessed from exercise names.", prevWeek:"Previous week", nextWeek:"Next week", groups:{glutes:"Glutes",legs:"Legs",back:"Back",chest:"Chest",shoulders:"Shoulders",arms:"Arms",core:"Core",stretch:"Stretching",other:"Other"}, muscleLbl:"Muscle group", exFilterPh:"Find an exercise", segEx:"Exercises", exEmptyH:"No exercises yet", exEmptyT:"They appear after your first finished workout. Older workouts can be loaded in History → Restore from file.", exPickLbl:"Exercise", today:"Today", logDay:"+ Log a workout", schedH:"Schedule", schedAdd:"+ Add", schedEmpty:"For example: back on Wednesdays until the end of February. On those days the app shows a reminder when you open it.", schedName:"Workout", schedNamePh:"e.g. Back", schedDays:"Days of the week", schedFrom:"From", schedTo:"To", schedToHint:"Leave “To” empty for no end date. If the name matches a template, Start opens that template.", schedSave:"Save", schedNeedName:"Enter the workout name", schedNeedDays:"Pick at least one day", schedBadRange:"“To” is earlier than “From”", schedSaved:"Saved to the schedule", schedDeleted:"Removed from the schedule", schedEvery:"every day", schedNoEnd:"no end date", schedEnded:"ended", schedRange:(a,b)=>`${a} – ${b}`, schedUntil:b=>`until ${b}`, schedFromOnly:a=>`from ${a}, no end date`, remH:"Today on your schedule", remHide:"Hide until tomorrow", dayPlan:t=>`On the schedule: ${t}`, pastDay:"＋ Past day", pastDayAria:"Log a workout for a past day", pastStarted:d=>`Logging a workout for ${d}`, wDateAria:"Workout date", pastNote:"past workout: no timer", undo:"Undo", exDeleted:"Exercise deleted", setDeleted:"Set deleted", dropDeleted:"Drop deleted", aDrag:"Drag to reorder", aPhoto:"Add a photo", aPhotoOpen:"Open photo", photoDel:"Delete photo", photoClose:"Close", photoErr:"Couldn’t save the photo", exNotFound:"No such exercise in your history", segWeek:"Week", sumStreak:n=>n===1?"week streak":"weeks streak", sumWeek:"this week", sumWeight:"weight, kg", exAll:n=>`Show all (${n})`, bodyH:"Body", bodyAdd:"Add measurements", bodyDate:"Date", bodyF:{weight:"Weight, kg",waist:"Waist, cm",hips:"Hips, cm",chest:"Chest, cm"}, bodyShort:{weight:"Weight",waist:"Waist",hips:"Hips",chest:"Chest"}, cm:"cm", bodySave:"Save", bodyEmpty:"Log your weight and measurements to see how they change.", bodySaved:"Saved", bodyFill:"Fill in at least one value", bodySince:d=>`since ${d}`, bodyDeleted:"Deleted", planPh:"Plan, e.g. 4×15", planAria:"Plan: sets × reps", planLbl:"plan",
   newPr:"🏆 New record!", prLine:v=>`New record: ${v}`, prN:n=>`🏆 ${n}`, aPrSet:n=>`Set ${n}, new record`,
   progListH:"Progress", progListT:"Tap an exercise to see its chart and records.", progBack:"‹ Progress",
   progBest:"Record", progSessions:"Workouts", progLast:"Last time",
@@ -452,7 +469,7 @@ ru:{
   installB:"Установите приложение:", installT:"в Safari нажмите «Поделиться», затем «На экран „Домой“». Тренировки, записанные в браузере, в установленное приложение не перенесутся.", gotIt:"Понятно",
   saveErr:"Не удалось сохранить: память браузера заполнена",
   backupH:"Резервная копия", backupMeta:"Тренировки хранятся только на этом телефоне. Сохраняйте копию в «Файлы» или iCloud Drive, чтобы ничего не потерять при смене телефона.",
-  lastBackup:d=>` Последняя копия: ${d}.`, noBackup:" Копий ещё не было.", csvBtn:"Выгрузить журнал (CSV)", tProgress:"Прогресс", noteW:"Заметка к тренировке", notePhW:"Как прошло? Например, болело колено", exNotePh:"Заметка, например узкий хват", aNote:"Заметка к упражнению", aNoteBtn:"Добавить заметку", tplNoteLbl:"Заметка шаблона:", ss:"Суперсет", aSsLink:"Объединить со следующим упражнением в суперсет", aSsUnlink:"Разъединить суперсет", streakH:"Серия", streakN:n=>`${n} ${pl(n,"week")} подряд`, streak0:"Серии пока нет. Выполните цель на неделю, и она начнётся.", weekNow:(a,b)=>`Эта неделя: ${a} из ${b}`, goalLbl:"Цель: тренировок в неделю", aGoalDec:"Уменьшить цель", aGoalInc:"Увеличить цель", musclesH:"Подходы по мышцам", musclesEmpty:"На этой неделе подходов нет.", musclesNote:"Группа мышц определяется по названию упражнения.", prevWeek:"Предыдущая неделя", nextWeek:"Следующая неделя", groups:{glutes:"Ягодицы",legs:"Ноги",back:"Спина",chest:"Грудь",shoulders:"Плечи",arms:"Руки",core:"Пресс",stretch:"Растяжка",other:"Другое"}, muscleLbl:"Группа мышц", exFilterPh:"Найти упражнение", segEx:"Упражнения", exEmptyH:"Упражнений пока нет", exEmptyT:"Они появятся после первой завершённой тренировки. Старые тренировки можно загрузить: «История» → «Восстановить из файла».", exPickLbl:"Упражнение", today:"Сегодня", logDay:"+ Записать тренировку", pastDay:"＋ Прошедший день", pastDayAria:"Записать тренировку за прошедший день", pastStarted:d=>`Запись тренировки за ${d}`, wDateAria:"Дата тренировки", pastNote:"запись задним числом, без таймера", undo:"Отменить", exDeleted:"Упражнение удалено", setDeleted:"Подход удалён", dropDeleted:"Дроп удалён", aDrag:"Перетащите, чтобы поменять порядок", aPhoto:"Добавить фото", aPhotoOpen:"Открыть фото", photoDel:"Удалить фото", photoClose:"Закрыть", photoErr:"Не удалось сохранить фото", exNotFound:"Такого упражнения нет в истории", segWeek:"Неделя", sumStreak:n=>pl(n,"week")+" подряд", sumWeek:"эта неделя", sumWeight:"вес, кг", exAll:n=>`Показать все (${n})`, bodyH:"Тело", bodyAdd:"Добавить замер", bodyDate:"Дата", bodyF:{weight:"Вес, кг",waist:"Талия, см",hips:"Бёдра, см",chest:"Грудь, см"}, bodyShort:{weight:"Вес",waist:"Талия",hips:"Бёдра",chest:"Грудь"}, cm:"см", bodySave:"Сохранить", bodyEmpty:"Записывайте вес и замеры, чтобы видеть, как они меняются.", bodySaved:"Замер сохранён", bodyFill:"Заполните хотя бы одно значение", bodySince:d=>`с ${d}`, bodyDeleted:"Удалено", planPh:"План, напр. 4×15", planAria:"План: подходы × повторения", planLbl:"план",
+  lastBackup:d=>` Последняя копия: ${d}.`, noBackup:" Копий ещё не было.", csvBtn:"Выгрузить журнал (CSV)", tProgress:"Прогресс", noteW:"Заметка к тренировке", notePhW:"Как прошло? Например, болело колено", exNotePh:"Заметка, например узкий хват", aNote:"Заметка к упражнению", aNoteBtn:"Добавить заметку", tplNoteLbl:"Заметка шаблона:", ss:"Суперсет", aSsLink:"Объединить со следующим упражнением в суперсет", aSsUnlink:"Разъединить суперсет", streakH:"Серия", streakN:n=>`${n} ${pl(n,"week")} подряд`, streak0:"Серии пока нет. Выполните цель на неделю, и она начнётся.", weekNow:(a,b)=>`Эта неделя: ${a} из ${b}`, goalLbl:"Цель: тренировок в неделю", aGoalDec:"Уменьшить цель", aGoalInc:"Увеличить цель", musclesH:"Подходы по мышцам", musclesEmpty:"На этой неделе подходов нет.", musclesNote:"Группа мышц определяется по названию упражнения.", prevWeek:"Предыдущая неделя", nextWeek:"Следующая неделя", groups:{glutes:"Ягодицы",legs:"Ноги",back:"Спина",chest:"Грудь",shoulders:"Плечи",arms:"Руки",core:"Пресс",stretch:"Растяжка",other:"Другое"}, muscleLbl:"Группа мышц", exFilterPh:"Найти упражнение", segEx:"Упражнения", exEmptyH:"Упражнений пока нет", exEmptyT:"Они появятся после первой завершённой тренировки. Старые тренировки можно загрузить: «История» → «Восстановить из файла».", exPickLbl:"Упражнение", today:"Сегодня", logDay:"+ Записать тренировку", schedH:"Расписание", schedAdd:"+ Добавить", schedEmpty:"Например: по средам спина до конца февраля. В эти дни при открытии приложения появится напоминание.", schedName:"Тренировка", schedNamePh:"Например, Спина", schedDays:"Дни недели", schedFrom:"С", schedTo:"По", schedToHint:"Если «По» оставить пустым, расписание будет без срока. Если название совпадает с шаблоном, кнопка «Начать» откроет этот шаблон.", schedSave:"Сохранить", schedNeedName:"Введите название тренировки", schedNeedDays:"Выберите хотя бы один день", schedBadRange:"Дата «По» раньше даты «С»", schedSaved:"Сохранено в расписании", schedDeleted:"Удалено из расписания", schedEvery:"каждый день", schedNoEnd:"без срока", schedEnded:"закончилось", schedRange:(a,b)=>`${a} – ${b}`, schedUntil:b=>`до ${b}`, schedFromOnly:a=>`с ${a}, без срока`, remH:"Сегодня по расписанию", remHide:"Скрыть до завтра", dayPlan:t=>`По расписанию: ${t}`, pastDay:"＋ Прошедший день", pastDayAria:"Записать тренировку за прошедший день", pastStarted:d=>`Запись тренировки за ${d}`, wDateAria:"Дата тренировки", pastNote:"запись задним числом, без таймера", undo:"Отменить", exDeleted:"Упражнение удалено", setDeleted:"Подход удалён", dropDeleted:"Дроп удалён", aDrag:"Перетащите, чтобы поменять порядок", aPhoto:"Добавить фото", aPhotoOpen:"Открыть фото", photoDel:"Удалить фото", photoClose:"Закрыть", photoErr:"Не удалось сохранить фото", exNotFound:"Такого упражнения нет в истории", segWeek:"Неделя", sumStreak:n=>pl(n,"week")+" подряд", sumWeek:"эта неделя", sumWeight:"вес, кг", exAll:n=>`Показать все (${n})`, bodyH:"Тело", bodyAdd:"Добавить замер", bodyDate:"Дата", bodyF:{weight:"Вес, кг",waist:"Талия, см",hips:"Бёдра, см",chest:"Грудь, см"}, bodyShort:{weight:"Вес",waist:"Талия",hips:"Бёдра",chest:"Грудь"}, cm:"см", bodySave:"Сохранить", bodyEmpty:"Записывайте вес и замеры, чтобы видеть, как они меняются.", bodySaved:"Замер сохранён", bodyFill:"Заполните хотя бы одно значение", bodySince:d=>`с ${d}`, bodyDeleted:"Удалено", planPh:"План, напр. 4×15", planAria:"План: подходы × повторения", planLbl:"план",
   newPr:"🏆 Новый рекорд!", prLine:v=>`Новый рекорд: ${v}`, prN:n=>`🏆 ${n}`, aPrSet:n=>`Подход ${n}, новый рекорд`,
   progListH:"Прогресс", progListT:"Нажмите на упражнение, чтобы увидеть график и рекорды.", progBack:"‹ Прогресс",
   progBest:"Рекорд", progSessions:"Тренировок", progLast:"Последний раз",
@@ -571,7 +588,7 @@ async function saveFile(text,name,type){
 }
 const fileDate=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 async function exportData(){
-  const data={app:"podhod",version:1,exportedAt:Date.now(),templates,sessions,body,muscles:LS.get("podhod:muscles",{}),weekGoal:weekGoal(),photos:await photosForBackup()};
+  const data={app:"podhod",version:1,exportedAt:Date.now(),templates,sessions,body,muscles:LS.get("podhod:muscles",{}),weekGoal:weekGoal(),plan:plans,photos:await photosForBackup()};
   const r=await saveFile(JSON.stringify(data),"podhod-"+fileDate()+".json","application/json");
   if(!r)return;LS.set("podhod:lastBackup",Date.now());render();if(r==="shared")toast(T().backupSaved);
 }
@@ -611,6 +628,7 @@ async function importData(file){
     if(Array.isArray(d.body))await store.mergeAny("body",d.body);
     if(d.muscles&&typeof d.muscles==="object")LS.set("podhod:muscles",Object.assign(LS.get("podhod:muscles",{}),d.muscles));
     if(d.weekGoal)LS.set("podhod:weekGoal",d.weekGoal);
+    if(Array.isArray(d.plan)){d.plan.forEach(p=>{if(!p||!p.id||!Array.isArray(p.days))return;const i=plans.findIndex(x=>x.id===p.id);if(i<0)plans.push(p);else plans[i]=p});savePlans();render()}
     if(d.photos&&typeof d.photos==="object"){await photosFromBackup(d.photos);render()}
     toast(T().restored(ns,nt));
   }catch(e){toast(T().notBackup)}
@@ -630,6 +648,15 @@ let templates=[],sessions=[],active=null,editing=null;
 const ui={progSeg:LS.get("podhod:progSeg","ex"),progEx:LS.get("podhod:progEx",null),confirm:null,finishing:false,keepTpl:false,newTpl:false,newTplName:""};
 const ready={templates:false,sessions:false,active:false};
 const cal={y:new Date().getFullYear(),m:new Date().getMonth()};
+/* ---------- schedule ---------- */
+let plans=LS.get("podhod:plan",[]);if(!Array.isArray(plans))plans=[];
+const savePlans=()=>LS.set("podhod:plan",plans);
+const WD=[1,2,3,4,5,6,0];
+const wdName=d=>new Date(2024,0,d===0?7:d).toLocaleDateString(loc(),{weekday:"short"}).replace(".","");
+const isoWd=iso=>{const [y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d).getDay()};
+const isoAdd=(iso,n)=>{const [y,m,d]=iso.split("-").map(Number);return isoDay(new Date(y,m-1,d+n).getTime())};
+function plansOn(iso){const wd=isoWd(iso);return plans.filter(p=>(p.days||[]).includes(wd)&&(!p.from||iso>=p.from)&&(!p.to||iso<=p.to))}
+const planTpl=p=>templates.find(t=>norm(t.name)===norm(p.title));
 const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()};
 let activeT=null,activeQ=Promise.resolve();
 function saveActiveSoon(){clearTimeout(activeT);activeT=setTimeout(flushActive,600)}
@@ -1078,7 +1105,42 @@ function viewStart(){
       <div class="row add-row"><button class="btn primary" data-act="start-empty">${L.emptyWorkout}</button><button class="btn" data-act="start-cardio">${L.cardioW}</button></div>
       ${last?`<div class="row" style="justify-content:space-between"><span class="muted">${L.lastW} <b style="color:var(--ink)">${esc(last.name||L.workout)}</b>, ${esc(dShort(last.finishedAt))}</span><button class="btn small" data-act="repeat" data-id="${esc(last.id)}">${L.repeat}</button></div>`:""}
     </div>
-    <div class="section"><h2>${L.fromTpl}</h2>${tplCards}</div>`;
+    <div class="section"><h2>${L.fromTpl}</h2>${tplCards}</div>${viewSchedule()}`;
+}
+
+function planWhen(p){
+  const L=T(),ds=(p.days||[]).length===7?L.schedEvery:WD.filter(d=>(p.days||[]).includes(d)).map(wdName).join(", ");
+  const f=p.from?dShort(isoToTs(p.from)):"",t=p.to?dShort(isoToTs(p.to)):"";
+  return ds+" · "+(t?(f?L.schedRange(f,t):L.schedUntil(t)):(f?L.schedFromOnly(f):L.schedNoEnd));
+}
+function viewReminder(){
+  if(active)return "";
+  const today=isoDay(Date.now());
+  if(LS.get("podhod:remHide","")===today||sessions.some(s=>isoDay(s.finishedAt)===today))return "";
+  const list=plansOn(today);if(!list.length)return "";
+  const L=T(),an=!ui.remSeen;ui.remSeen=true;
+  return `<div class="remind${an?" anim":""}" role="status"><span class="eyebrow">${L.remH}</span>${list.map(p=>`<div class="rem-row"><b>${esc(p.title)}</b><button class="btn primary small" data-act="plan-go" data-id="${esc(p.id)}">${L.start}</button></div>`).join("")}<button class="ib rem-x" data-act="rem-hide" aria-label="${L.remHide}">✕</button></div>`;
+}
+function planForm(pe){
+  const L=T(),seen=new Set(),names=[];
+  [...templates.map(t=>t.name),...sessions.map(s=>s.name)].forEach(n=>{const k=norm(n);if(k&&!seen.has(k)&&names.length<40){seen.add(k);names.push(n)}});
+  return `<div class="card plan-form">
+    <label class="pf"><span class="eyebrow">${L.schedName}</span><input class="field" id="pl-title" list="pl-names" value="${esc(pe.title)}" placeholder="${L.schedNamePh}" autocomplete="off"></label>
+    <datalist id="pl-names">${names.map(n=>`<option value="${esc(n)}"></option>`).join("")}</datalist>
+    <div class="pf"><span class="eyebrow">${L.schedDays}</span><div class="wd-pick">${WD.map(d=>{const on=pe.days.includes(d);return `<button class="wd${on?" on":""}" data-act="pl-day" data-d="${d}" aria-pressed="${on}">${esc(wdName(d))}</button>`}).join("")}</div></div>
+    <div class="pf-dates"><label class="pf"><span class="eyebrow">${L.schedFrom}</span><input class="field" type="date" id="pl-from" value="${esc(pe.from)}"></label><label class="pf"><span class="eyebrow">${L.schedTo}</span><input class="field" type="date" id="pl-to" value="${esc(pe.to)}"></label></div>
+    <div class="meta">${L.schedToHint}</div>
+    <div class="row"><button class="btn primary small" data-act="plan-save">${L.schedSave}</button><button class="btn ghost small" data-act="plan-cancel">${L.cancel}</button></div>
+  </div>`;
+}
+function viewSchedule(){
+  const L=T(),today=isoDay(Date.now()),pe=ui.planEdit,ended=p=>!!(p.to&&p.to<today);
+  const list=[...plans].sort((a,b)=>(ended(a)-ended(b))||String(a.from||"").localeCompare(String(b.from||"")));
+  const cards=list.map(p=>pe&&pe.id===p.id?planForm(pe):`<div class="card plan-card${ended(p)?" ended":""}">
+      <div><h3>${esc(p.title)}</h3><div class="meta">${esc(planWhen(p))}${ended(p)?" · "+L.schedEnded:""}</div></div>
+      <div class="row"><button class="btn small" data-act="plan-edit" data-id="${esc(p.id)}">${L.edit}</button><button class="btn ghost small" data-act="plan-del" data-id="${esc(p.id)}">${L.del}</button></div></div>`).join("");
+  return `<div class="section sched"><div class="row" style="justify-content:space-between"><h2>${L.schedH}</h2>${pe?"":`<button class="btn small" data-act="plan-new">${L.schedAdd}</button>`}</div>
+    ${pe&&pe.isNew?planForm(pe):""}${cards}${!plans.length&&!pe?`<div class="meta">${L.schedEmpty}</div>`:""}</div>`;
 }
 
 function viewTemplates(){
@@ -1205,9 +1267,11 @@ function keyToIso(k){const [y,m,d]=k.split("-").map(Number);return y+"-"+String(
 function viewDayPanel(){
   const k=ui.calDay;if(!k)return "";
   const L=T(),iso=keyToIso(k),list=sessions.filter(s=>dayKey(s.finishedAt)===k).sort((a,b)=>a.finishedAt-b.finishedAt);
+  const fut=iso>isoDay(Date.now()),pl=list.length?[]:plansOn(iso);
   return `<div class="day-panel"><div class="dp-head"><h3>${esc(dLong(isoToTs(iso)))}</h3><button class="ib" data-act="day-close" aria-label="${L.photoClose}">✕</button></div>
     ${list.map(s=>`<button class="dp-ses" data-act="day-open" data-id="${esc(s.id)}"><span>${esc(s.name||L.workout)}</span><span class="er-go" aria-hidden="true">›</span></button>`).join("")}
-    <button class="btn primary block" data-act="day-log" data-key="${k}">${L.logDay}</button></div>`;
+    ${pl.length?`<div class="meta dp-plan">${esc(L.dayPlan(pl.map(p=>p.title).join(", ")))}</div>`:""}
+    ${fut?"":`<button class="btn primary block" data-act="day-log" data-key="${k}">${L.logDay}</button>`}</div>`;
 }
 function viewCalendar(){
   const L=T(),y=cal.y,m=cal.m,first=new Date(y,m,1),off=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
@@ -1217,8 +1281,8 @@ function viewCalendar(){
   for(let i=0;i<7;i++)cells+=`<div class="cal-wd">${esc(new Date(2024,0,1+i).toLocaleDateString(loc(),{weekday:"short"}).replace(".",""))}</div>`;
   for(let i=0;i<off;i++)cells+=`<span class="day out" aria-hidden="true"></span>`;
   for(let d=1;d<=days;d++){
-    const k=y+"-"+m+"-"+d,c=counts[k]||0,future=new Date(y,m,d).getTime()>todayStart,cls="day"+(c?" has-w":"")+(k===todayK?" today":"")+(ui.calDay===k?" sel":"");
-    cells+=future?`<span class="${cls} future">${d}</span>`:`<button class="${cls}" data-act="day" data-key="${k}" aria-pressed="${ui.calDay===k}">${d}${c>1?`<span class="cnt">${c}</span>`:""}</button>`;
+    const k=y+"-"+m+"-"+d,c=counts[k]||0,future=new Date(y,m,d).getTime()>todayStart,sch=!c&&new Date(y,m,d).getTime()>=todayStart&&plansOn(keyToIso(k)).length>0,cls="day"+(c?" has-w":"")+(k===todayK?" today":"")+(ui.calDay===k?" sel":"")+(sch?" sched":"");
+    cells+=future&&sch?`<button class="${cls} future" data-act="day" data-key="${k}" aria-pressed="${ui.calDay===k}">${d}</button>`:future?`<span class="${cls} future">${d}</span>`:`<button class="${cls}" data-act="day" data-key="${k}" aria-pressed="${ui.calDay===k}">${d}${c>1?`<span class="cnt">${c}</span>`:""}</button>`;
   }
   return `<div class="cal"><div class="cal-head"><button class="btn ghost small" data-act="cal" data-d="-1" aria-label="${L.prevMonth}">‹</button><h3>${esc(monthTitle(first))}</h3><button class="btn ghost small" data-act="cal" data-d="1" aria-label="${L.nextMonth}">›</button></div><div class="cal-grid">${cells}</div>${viewDayPanel()}</div>`;
 }
@@ -1276,9 +1340,11 @@ function render(){
   const b=$("#banner");
   const standalone=window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  b.innerHTML=(!standalone&&ios&&!LS.get("podhod:hideInstall",false))
+  const inst=(!standalone&&ios&&!LS.get("podhod:hideInstall",false))
     ?`<div class="banner"><b>${L.installB}</b> ${L.installT} <button class="btn ghost small" data-act="hide-install">${L.gotIt}</button></div>`:"";
-  if(!(ready.templates&&ready.sessions&&ready.active)){$("#main").innerHTML=`<p class="muted">${L.loading}</p>`;return}
+  const isReady=ready.templates&&ready.sessions&&ready.active;
+  b.innerHTML=inst+(isReady?viewReminder():"");
+  if(!isReady){$("#main").innerHTML=`<p class="muted">${L.loading}</p>`;return}
   $("#main").innerHTML=tab==="workout"?viewWorkout():tab==="templates"?viewTemplates():tab==="progress"?viewProgressTab():viewHistory();
   hydratePhotos();
   document.querySelectorAll("details.hist").forEach(d=>{if(openDetails.has(d.dataset.sid))d.open=true;d.addEventListener("toggle",()=>{if(!d.open)openDetails.delete(d.dataset.sid)})});
@@ -1294,6 +1360,8 @@ const planFrom=exs=>exs.map(e=>Object.assign({name:e.name,kind:e.kind||"wr",plan
 let wake=null;
 async function keepAwake(){try{if(active&&navigator.wakeLock&&document.visibilityState==="visible")wake=await navigator.wakeLock.request("screen")}catch(e){}}
 document.addEventListener("visibilitychange",keepAwake);
+let shownDay=isoDay(Date.now());
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;const d=isoDay(Date.now());if(d!==shownDay){shownDay=d;ui.remSeen=false;render()}});
 
 function startWorkout(name,exs,templateId){
   if(active){tab="workout";render();toast(T().finishFirst);return}
@@ -1380,6 +1448,19 @@ document.addEventListener("click",e=>{
     case "ses-del-yes":{const doc=clone(sessions.find(t=>t.id===id)||null);dissolve(el.closest("details.hist"),()=>{ui.confirm=null;store.remove("sessions",id).then(()=>toastUndo(L.delFromHist,()=>doc&&store.put("sessions",id,doc).catch(saveErr))).catch(saveErr)});return}
     case "ses-to-tpl":{const s=sessions.find(s=>s.id===id);if(!s)return;editing={id:uid(),isNew:true,data:{name:s.name||"",note:"",exercises:planFrom(s.exercises||[])}};tab="templates";LS.set("podhod:tab",tab);render();window.scrollTo(0,0);return}
     case "seed": seed();return;
+    case "plan-new":{const t=isoDay(Date.now());ui.planEdit={isNew:true,id:uid(),title:"",days:[],from:t,to:isoAdd(t,28)};render();const i=$("#pl-title");if(i){i.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"center"});i.focus({preventScroll:true})}animIn(".plan-form","enter");return}
+    case "plan-edit":{const p=plans.find(p=>p.id===id);if(!p)return;ui.planEdit=Object.assign(clone(p),{isNew:false,days:[...(p.days||[])],from:p.from||"",to:p.to||""});render();return}
+    case "plan-cancel": ui.planEdit=null;render();return;
+    case "pl-day":{const pe=ui.planEdit;if(!pe)return;const d=+el.dataset.d,on=!pe.days.includes(d);pe.days=on?[...pe.days,d]:pe.days.filter(x=>x!==d);el.classList.toggle("on",on);el.setAttribute("aria-pressed",String(on));return}
+    case "plan-save":{const pe=ui.planEdit;if(!pe)return;const ti=$("#pl-title"),fi=$("#pl-from"),to=$("#pl-to");if(ti)pe.title=ti.value;if(fi)pe.from=fi.value;if(to)pe.to=to.value;
+      const title=pe.title.trim();if(!title){toast(L.schedNeedName);ti&&ti.focus();return}
+      if(!pe.days.length){toast(L.schedNeedDays);return}
+      if(pe.from&&pe.to&&pe.to<pe.from){toast(L.schedBadRange);return}
+      const rec={id:pe.id,title,days:WD.filter(d=>pe.days.includes(d)),from:pe.from||"",to:pe.to||""};
+      const i=plans.findIndex(p=>p.id===pe.id);if(i<0)plans.push(rec);else plans[i]=rec;savePlans();ui.planEdit=null;render();toast(L.schedSaved);return}
+    case "plan-del":{const p=plans.find(p=>p.id===id);if(!p)return;const idx=plans.indexOf(p);dissolve(el.closest(".card"),()=>{if(!plans.includes(p))return;plans=plans.filter(x=>x!==p);savePlans();render();toastUndo(L.schedDeleted,()=>{if(plans.some(x=>x.id===p.id))return;plans.splice(Math.min(idx,plans.length),0,p);savePlans();render()})});return}
+    case "plan-go":{const p=plans.find(p=>p.id===id);if(!p)return;const t=planTpl(p);if(t)startWorkout(t.name,clone(t.exercises||[]),t.id);else startWorkout(p.title,null,null);return}
+    case "rem-hide":{const r=el.closest(".remind");dissolve(r,()=>{LS.set("podhod:remHide",isoDay(Date.now()));render()});return}
     case "day": ui.calDay=ui.calDay===el.dataset.key?null:el.dataset.key;render();return;
     case "day-close": ui.calDay=null;render();return;
     case "day-log":{const iso=keyToIso(el.dataset.key);ui.calDay=null;startPast(iso);return}
@@ -1421,6 +1502,7 @@ document.addEventListener("input",e=>{
   if(el.id==="import-file")return;
   if(el.id==="start-date"){pickStartDate(el);return}
   if(el.id==="w-date"){setWorkDate(el);return}
+  if(el.id==="pl-title"||el.id==="pl-from"||el.id==="pl-to"){if(ui.planEdit)ui.planEdit[el.id.slice(3)]=el.value;return}
   if(el.id==="ex-filter"){ui.exFilter=el.value;document.querySelectorAll(".prog-list .ex-row").forEach(c=>c.hidden=exRowHidden(c.dataset.n,+c.dataset.i));const m=$(".ex-more");if(m)m.hidden=!!norm(el.value);return}
   if(el.id&&el.id.startsWith("body-"))return;
   if(el.id==="opt-new"){ui.newTpl=el.checked;$("#opt-name").hidden=!el.checked;return}
@@ -1447,6 +1529,7 @@ document.addEventListener("change",e=>{
   const el=e.target;
   if(el.id==="w-date"){setWorkDate(el);return}
   if(el.id==="start-date"){pickStartDate(el);return}
+  if(el.id==="pl-title"||el.id==="pl-from"||el.id==="pl-to"){if(ui.planEdit)ui.planEdit[el.id.slice(3)]=el.value;return}
   if(el.id==="ex-pick"){const q=norm(el.value);if(!q)return;const list=exerciseList();
     const hit=list.find(e=>norm(e.name)===q)||list.find(e=>norm(e.name).includes(q));
     if(!hit){toast(T().exNotFound);return}
